@@ -12,6 +12,12 @@ function icon(string $name, int $size = 22): string {
         'more'    => '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
         'logout'  => '<path d="M9.5 20.5h-5v-17h5M15.5 16.5l4.5-4.5-4.5-4.5M20 12H9.5"/>',
         'plus'    => '<path d="M12 5v14M5 12h14"/>',
+        'heart'   => '<path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3z"/>',
+        'comment' => '<path d="M4 5.5h16v10.5H9.5L5.5 20v-4H4z"/>',
+        'chef'    => '<path d="M7 14.5a3.8 3.8 0 0 1-.6-7.5 4.5 4.5 0 0 1 8.7-.6A3.8 3.8 0 0 1 17 14.5z"/><path d="M7 14.5V20h10v-5.5M7 17.5h10"/>',
+        'bookmark'=> '<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
+        'image'   => '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3.5 3.5L16 13l4 4.5"/>',
+        'swap'    => '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
         'arrow'   => '<path d="M5 12h14M13 6l6 6-6 6"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
@@ -20,13 +26,11 @@ function icon(string $name, int $size = 22): string {
 function nav_items(): array {
     // label, href, icon, pages that count as "inside" this item
     return [
-        ['Home',    '/dashboard.php',    'home',    ['dashboard.php']],
-        ['Plan',    '/planner.php',      'plan',    ['planner.php', 'recipe.php']],
-        ['Prices',  '/prices.php',       'prices',  ['prices.php', 'store_prices.php']],
-        ['Grocery', '/grocery.php',      'grocery', ['grocery.php']],
-        ['Cooked',  '/cooked.php',       'cooked',  ['cooked.php']],
-        ['Pantry',  '/pantry.php',       'pantry',  ['pantry.php']],
-        ['Feed',    '/feed.php',         'feed',    ['feed.php']],
+        ['Feed',    '/feed.php',     'feed',    ['feed.php']],
+        ['Plan',    '/planner.php',  'plan',    ['planner.php', 'recipe.php']],
+        ['Prices',  '/prices.php',   'prices',  ['prices.php', 'store_prices.php']],
+        ['Grocery', '/grocery.php',  'grocery', ['grocery.php']],
+        ['Recipes', '/cooked.php',   'cooked',  ['cooked.php']],
     ];
 }
 
@@ -56,7 +60,6 @@ function page_head(string $title, string $body = ''): void {
 <?php if ($shell):
     $name = ucfirst(strstr($u['email'] ?? '', '@', true) ?: 'You');
     $items = nav_items();
-    $tab = ['Home', 'Plan', 'Grocery', 'Pantry'];
 ?>
 <div class="shell">
   <header class="topbar">
@@ -73,33 +76,24 @@ function page_head(string $title, string $body = ''): void {
   </header>
 
   <nav class="tabbar" aria-label="Main">
-    <?php foreach ($items as [$label, $href, $ic, $pages]): if (!in_array($label, $tab, true)) continue; ?>
+    <?php foreach ($items as [$label, $href, $ic, $pages]): ?>
       <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= icon($ic) ?><span><?= $label ?></span></a>
     <?php endforeach; ?>
-    <button type="button" popovertarget="more" class="tab-more"><?= icon('more') ?><span>More</span></button>
   </nav>
   <div id="more" popover class="more-menu">
-    <?php foreach ($items as [$label, $href, $ic, $pages]): if (in_array($label, $tab, true)) continue; ?>
-      <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= icon($ic, 20) ?><?= $label ?></a>
-    <?php endforeach; ?>
+    <a href="/dashboard.php" <?= $cur === 'dashboard.php' ? 'aria-current="page"' : '' ?>><?= icon('home', 20) ?>Dashboard</a>
+    <a href="/pantry.php" <?= $cur === 'pantry.php' ? 'aria-current="page"' : '' ?>><?= icon('pantry', 20) ?>Pantry</a>
     <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button><?= icon('logout', 20) ?>Log out</button></form>
   </div>
 
   <div class="stage">
-    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a></header>
+    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
 <main>
 <?php else: ?>
 <header class="top">
   <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
   <?php if ($u): ?>
-    <nav class="top-nav"><a href="/feed.php">Feed</a><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><a href="/grocery.php">Grocery</a><a href="/cooked.php">Recipes</a><a href="/pantry.php">Pantry</a><a href="/profile.php" class="profile-link" title="Profile">👤</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
-    <nav class="bottom-nav" aria-label="Primary">
-      <a href="/feed.php">Feed</a>
-      <a href="/planner.php">Plan</a>
-      <a href="/prices.php">Prices</a>
-      <a href="/grocery.php">Grocery</a>
-      <a href="/cooked.php">Recipes</a>
-    </nav>
+    <nav><a href="/feed.php">Feed</a><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><a href="/grocery.php">Grocery</a><a href="/cooked.php">Recipes</a><a href="/pantry.php">Pantry</a><a href="/profile.php" class="profile-link" title="Profile">👤</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
   <?php endif; ?>
 </header>
 <main>

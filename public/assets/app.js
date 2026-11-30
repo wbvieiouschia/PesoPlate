@@ -154,4 +154,70 @@
     dlg.showModal();
   }));
   const rc = document.getElementById('rcancel'); if (rc) rc.addEventListener('click', () => dlg.close());
+
+})();
+
+// Feed page (kept in its own block so the Prices early-return above cannot skip it)
+(() => {
+  // ---------- Feed ----------
+  const feed = document.getElementById('feed-posts');
+  const composer = document.getElementById('composer');
+  if (composer) {
+    document.querySelectorAll('[data-open-composer]').forEach(b => b.addEventListener('click', () => {
+      composer.showModal();
+      if (b.dataset.openComposer === 'photo') document.getElementById('photo-input').click();
+      else composer.querySelector('[name=title]').focus();
+    }));
+    composer.querySelector('[data-close-composer]').addEventListener('click', () => composer.close());
+    composer.addEventListener('click', e => { if (e.target === composer) composer.close(); });
+    const pin = document.getElementById('photo-input'), prev = composer.querySelector('.photo-preview'), lbl = composer.querySelector('[data-photo-label]');
+    pin.addEventListener('change', () => {
+      const f = pin.files[0];
+      if (!f) { prev.hidden = true; return; }
+      if (prev.src.startsWith('blob:')) URL.revokeObjectURL(prev.src);
+      prev.src = URL.createObjectURL(f); prev.hidden = false; lbl.textContent = f.name;
+    });
+  }
+  if (feed) {
+    const setOn = (btn, on) => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); };
+    const count = (post, key, n) => { const el = post.querySelector(`[data-count=${key}]`); if (el) el.textContent = n; };
+
+    feed.addEventListener('click', e => {
+      const b = e.target.closest('[data-focus-comment]');
+      if (b) feed.querySelector(`[data-comment-input="${b.dataset.focusComment}"]`).focus();
+    });
+
+    feed.addEventListener('submit', async e => {
+      const form = e.target.closest('form[data-ajax]');
+      if (!form) return;
+      e.preventDefault();
+      const kind = form.dataset.ajax, post = form.closest('.fb-post'), btn = form.querySelector('button');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
+        const d = await r.json();
+        if (!d.ok) throw new Error('failed');
+        if (kind === 'like') { setOn(btn, d.on); count(post, 'likes', d.likes); }
+        else if (kind === 'made') { setOn(btn, d.on); count(post, 'made', d.made); }
+        else if (kind === 'save') { setOn(btn, d.on); }
+        else if (kind === 'follow') {
+          feed.querySelectorAll(`.follow-btn[data-author="${btn.dataset.author}"]`).forEach(x => setOn(x, d.on));
+        } else if (kind === 'comment') {
+          post.querySelector('[data-comments]').insertAdjacentHTML('beforeend', d.html);
+          form.reset();
+          count(post, 'comments', d.count);
+          post.querySelector('[data-plural]').textContent = d.count === 1 ? '' : 's';
+        } else if (kind === 'delete_comment') {
+          form.closest('.cmt').remove();
+          count(post, 'comments', d.count);
+          post.querySelector('[data-plural]').textContent = d.count === 1 ? '' : 's';
+        } else if (kind === 'delete_post') {
+          post.remove();
+        }
+      } catch (err) {
+        form.removeAttribute('data-ajax'); form.submit(); return; // fall back to a normal page post
+      }
+      if (btn) btn.disabled = false;
+    });
+  }
 })();

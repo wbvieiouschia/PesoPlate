@@ -1,1 +1,4 @@
 .env
+
+# user-uploaded post photos (local fallback)
+public/uploads/

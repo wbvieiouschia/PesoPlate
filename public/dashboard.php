@@ -54,11 +54,12 @@ page_head('Home');
 </section>
 <?php endif; ?>
 
-<nav class="actions" aria-label="Quick actions">
-  <a class="act primary" href="/planner.php"><?= icon('plan', 26) ?><b>Plan a meal</b><span>See recipes that fit your budget</span></a>
-  <a class="act" href="/grocery.php"><?= icon('grocery', 26) ?><b>Grocery</b><span><?= $toBuy ? $toBuy . ' item' . ($toBuy === 1 ? '' : 's') . ' to buy' : 'Start a list' ?></span></a>
+<nav class="actions" aria-label="Dashboard">
+  <a class="act" href="/feed.php"><?= icon('feed', 26) ?><b>Feed</b><span>See what the community is cooking</span></a>
+  <a class="act primary" href="/planner.php"><?= icon('plan', 26) ?><b>Plan</b><span>Recipes that fit your budget</span></a>
   <a class="act" href="/prices.php"><?= icon('prices', 26) ?><b>Prices</b><span>DTI and store prices</span></a>
-  <a class="act" href="/pantry.php"><?= icon('pantry', 26) ?><b>Pantry</b><span><?= $pantryAll ? $pantryAll . ' item' . ($pantryAll === 1 ? '' : 's') . ' at home' : 'Add what you have' ?></span></a>
+  <a class="act" href="/grocery.php"><?= icon('grocery', 26) ?><b>Grocery</b><span><?= $toBuy ? $toBuy . ' item' . ($toBuy === 1 ? '' : 's') . ' to buy' : 'Start a list' ?></span></a>
+  <a class="act" href="/cooked.php"><?= icon('cooked', 26) ?><b>Recipes</b><span><?= $cookedN ? $cookedN . ' cooked this week' : 'Log what you cooked' ?></span></a>
 </nav>
 
 <div class="dash-cols">
