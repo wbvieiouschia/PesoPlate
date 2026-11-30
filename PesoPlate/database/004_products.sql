@@ -1,0 +1,108 @@
+-- Branded product SRPs from the DTI Basic Necessities and Prime Commodities (BNPC) bulletin, effective 11 May 2026.
+-- Source: https://www.dti.gov.ph/dti-consumer-space/dti-latest-srps-basic-necessities-prime-commodities
+-- DTI said (Oct 26, 2026) prices of these products will not increase until Dec 31, 2026.
+-- Only food items used in cooking are loaded here. Fresh produce, eggs, rice and meat are NOT in this bulletin.
+create table if not exists products (
+  id serial primary key,
+  category text not null,
+  brand text not null,
+  name text not null,
+  size text not null,
+  srp numeric(8,2) not null,
+  region text not null default 'ALL' check (region in ('ALL','LUZON','VISMIN')),
+  source text not null default 'DTI BNPC SRP bulletin',
+  source_url text not null default 'https://www.dti.gov.ph/dti-consumer-space/dti-latest-srps-basic-necessities-prime-commodities',
+  effective_date date not null default '2026-05-11'
+);
+create table if not exists price_reports (
+  id serial primary key,
+  product_id int not null references products(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  reported_price numeric(8,2) not null check (reported_price > 0),
+  store text,
+  created_at timestamptz not null default now()
+);
+alter table products enable row level security;
+alter table price_reports enable row level security;
+drop policy if exists "public read" on products;
+drop policy if exists "own reports" on price_reports;
+create policy "public read" on products for select using (true);
+create policy "own reports" on price_reports for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+delete from products where source = 'DTI BNPC SRP bulletin';
+insert into products (category, brand, name, size, srp, region) values
+('Canned sardines','Saba','Sardines in tomato sauce','155g',21.50,'ALL'),
+('Canned sardines','Atami','Sardines in tomato sauce (regular lid)','155g',22.50,'ALL'),
+('Canned sardines','Mikado','Sardines in tomato sauce (regular lid)','155g',22.50,'ALL'),
+('Canned sardines','King Cup','Sardines in tomato sauce (regular lid)','155g',18.00,'ALL'),
+('Canned sardines','Mariko','Sardines in tomato sauce (regular lid)','155g',23.75,'ALL'),
+('Canned sardines','Sallenas','Sardines in tomato sauce (regular lid)','155g',24.75,'ALL'),
+('Canned sardines','Atami','Sardines in tomato sauce (easy-open)','155g',23.25,'ALL'),
+('Canned sardines','Mikado','Sardines in tomato sauce (easy-open)','155g',23.25,'ALL'),
+('Canned sardines','555','Sardines in tomato sauce (bonus pack)','155g',20.50,'ALL'),
+('Canned sardines','Lucky 7','Sardines in tomato sauce','155g',20.50,'ALL'),
+('Canned sardines','Toyo Bonus Green','Sardines in tomato sauce (easy-open)','155g',20.00,'ALL'),
+('Corned beef and meat','Bingo','Corned beef','150g',23.00,'ALL'),
+('Corned beef and meat','El Rancho','Corned beef (supermarkets)','150g',31.25,'ALL'),
+('Corned beef and meat','Winner','Corned beef (supermarkets)','150g',33.75,'ALL'),
+('Corned beef and meat','Star','Corned beef','150g',34.00,'ALL'),
+('Corned beef and meat','Young''s Town','Corned beef premium','150g',34.25,'ALL'),
+('Corned beef and meat','Argentina','Corned beef','150g',36.75,'ALL'),
+('Corned beef and meat','Argentina','Corned beef','175g',41.75,'ALL'),
+('Corned beef and meat','Purefoods','Beef loaf','150g',18.15,'ALL'),
+('Corned beef and meat','Bingo','Beef loaf','150g',19.50,'ALL'),
+('Corned beef and meat','555','Beef loaf','150g',19.50,'ALL'),
+('Corned beef and meat','El Rancho','Beef loaf (supermarkets)','155g',19.50,'ALL'),
+('Corned beef and meat','CDO','Beef loaf','150g',21.75,'ALL'),
+('Corned beef and meat','Argentina','Beef loaf','150g',22.00,'ALL'),
+('Corned beef and meat','Purefoods','Beef loaf','200g',24.90,'ALL'),
+('Corned beef and meat','Argentina','Beef loaf','170g',25.00,'ALL'),
+('Corned beef and meat','Winner','Meat loaf (supermarkets)','150g',18.00,'ALL'),
+('Corned beef and meat','555','Meat loaf','150g',19.50,'ALL'),
+('Corned beef and meat','CDO','Meat loaf','150g',21.75,'ALL'),
+('Corned beef and meat','Argentina','Meat loaf','150g',23.75,'ALL'),
+('Corned beef and meat','Argentina','Meat loaf','170g',25.25,'ALL'),
+('Corned beef and meat','Purefoods','Luncheon meat, Chinese style','165g',40.00,'ALL'),
+('Corned beef and meat','CDO','Luncheon meat, Chinese style','165g',41.00,'ALL'),
+('Instant noodles','Payless','Instant mami (chicken espesyal, beef paborito)','55g',7.50,'ALL'),
+('Instant noodles','Quick Chow','Instant mami (chicken, beef)','55g',7.75,'ALL'),
+('Instant noodles','Ho-Mi','Instant mami (chicken and garlic, beef brisket)','55g',9.00,'ALL'),
+('Bread','Pinoy','Pandesal, 10 pcs','250g',27.25,'ALL'),
+('Bread','Pinoy','Tasty bread','450g',44.00,'ALL'),
+('Coffee','Café Puro','3-in-1 original','17g',4.70,'ALL'),
+('Coffee','Blend 45','3-in-1 original','18g',5.50,'ALL'),
+('Coffee','San Mig Coffee','3-in-1 original','20g',7.50,'ALL'),
+('Coffee','Nescafé','3-in-1 original','20g',7.75,'ALL'),
+('Coffee','Kopiko','Black 3-in-1','30g',8.50,'ALL'),
+('Coffee','Great Taste','Original, twin pack','33g',10.00,'ALL'),
+('Salt','Lasap','Iodized salt','100g',4.75,'ALL'),
+('Salt','Lasap','Iodized salt','250g',9.75,'ALL'),
+('Salt','Lasap','Iodized salt','500g',17.25,'ALL'),
+('Salt','Lasap','Iodized salt','1kg',31.50,'ALL'),
+('Salt','Lasap','Rock salt','250g',7.50,'ALL'),
+('Salt','Lasap','Rock salt','500g',13.50,'ALL'),
+('Salt','Lasap','Rock salt','1kg',25.00,'ALL'),
+('Salt','Fidel','Refined iodized salt (blue)','250g',11.75,'LUZON'),
+('Salt','Fidel','Refined iodized salt (blue)','250g',12.25,'VISMIN'),
+('Salt','Fidel','Refined iodized salt (blue)','500g',23.00,'LUZON'),
+('Salt','Fidel','Refined iodized salt (blue)','500g',23.25,'VISMIN'),
+('Salt','Fidel','Free-flowing iodized salt (green)','250g',12.75,'LUZON'),
+('Salt','Fidel','Free-flowing iodized salt (green)','250g',13.50,'VISMIN'),
+('Salt','Fidel','Free-flowing iodized salt (green)','500g',25.00,'LUZON'),
+('Salt','Fidel','Free-flowing iodized salt (green)','500g',25.50,'VISMIN'),
+('Salt','Fidel','Coarse rock salt (red)','250g',11.00,'LUZON'),
+('Salt','Fidel','Coarse rock salt (red)','250g',11.75,'VISMIN'),
+('Salt','Fidel','Coarse rock salt (red)','500g',21.25,'LUZON'),
+('Salt','Fidel','Coarse rock salt (red)','500g',22.50,'VISMIN'),
+('Condiments','Datu Puti','White vinegar (bottle)','350ml',19.25,'ALL'),
+('Condiments','Silver Swan','Sukang puti (bottle)','350ml',19.25,'ALL'),
+('Condiments','Silver Swan','Sukang puti (doy pack)','200ml',8.75,'ALL'),
+('Condiments','Datu Puti','Soy sauce (bottle)','350ml',21.25,'ALL'),
+('Condiments','Silver Swan','Soy sauce (bottle)','350ml',22.25,'ALL'),
+('Condiments','Silver Swan','Soy sauce (doy pack)','200ml',12.00,'ALL'),
+('Condiments','Lorins','Patis (pouch)','150ml',13.25,'ALL'),
+('Condiments','Lorins','Patis (budget pouch)','350ml',23.75,'ALL'),
+('Condiments','Silver Swan','Patis special (bottle)','350ml',26.00,'ALL'),
+('Condiments','Lorins','Patis (PET bottle)','350ml',27.50,'ALL'),
+('Condiments','Datu Puti','Patis (bottle)','350ml',28.50,'ALL'),
+('Condiments','Nelicom','Patis special (bottle)','350ml',32.75,'ALL');
