@@ -22,24 +22,27 @@ function auth_error(array $r): string {
     return $d['msg'] ?? $d['error_description'] ?? $d['message'] ?? 'Something went wrong. Please try again.';
 }
 
-function start_session(array $d): void {
+function start_session(array $d): bool {
+    if (empty($d['user']['id']) || empty($d['access_token'])) return false;
     session_regenerate_id(true);
-    $_SESSION['user'] = ['id' => $d['user']['id'], 'email' => $d['user']['email']];
+    $_SESSION['user'] = ['id' => $d['user']['id'], 'email' => $d['user']['email'] ?? ''];
     $_SESSION['token'] = $d['access_token'];
+    return true;
 }
 
 // Returns null on success, 'confirm' if the email must be confirmed first, or an error message.
 function sign_up(string $email, string $password): ?string {
     $r = supabase_request('POST', '/auth/v1/signup', ['email' => $email, 'password' => $password]);
     if ($r['status'] >= 400) return auth_error($r);
-    if (!empty($r['data']['access_token'])) { start_session($r['data']); return null; }
+    if (!empty($r['data']['access_token']) && start_session($r['data'])) { return null; }
     return 'confirm';
 }
 
 function sign_in(string $email, string $password): ?string {
     $r = supabase_request('POST', '/auth/v1/token?grant_type=password', ['email' => $email, 'password' => $password]);
-    if ($r['status'] >= 400) return 'Wrong email or password.';
-    start_session($r['data']);
+    if ($r['status'] >= 400 || empty($r['data']['access_token']) || !start_session($r['data'])) {
+        return auth_error($r) ?: 'Wrong email or password.';
+    }
     return null;
 }
 
@@ -54,7 +57,8 @@ function pg_array(array $items): string {
 }
 
 // After login: send people to onboarding until they have picked a situation.
-function home_for(array $user): string {
+function home_for(?array $user): string {
+    if (empty($user['id'])) return '/login.php';
     $p = get_profile($user['id']);
     return ($p && $p['situation']) ? '/dashboard.php' : '/onboarding.php';
 }
