@@ -40,7 +40,7 @@ page_head('Plan a meal', 'planner');
       <label><input type="radio" name="period" value="<?= $k ?>" <?= $period === $k ? 'checked' : '' ?>><span><?= $t ?></span></label>
     <?php endforeach; ?>
   </div>
-  <label class="peso-input">₱ <input type="number" name="amount" min="1" step="10" inputmode="numeric" value="<?= h((string)round($amount)) ?>" aria-label="Budget"></label>
+  <label class="peso-input">₱ <input type="number" name="amount" min="50" step="10" inputmode="numeric" value="<?= h((string)round($amount)) ?>" aria-label="Budget"></label>
   <p class="hint" data-permeal aria-live="polite">That is <?= peso($mealBudget) ?> per meal for everyone eating.</p>
   <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
 
