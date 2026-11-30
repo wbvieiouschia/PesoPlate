@@ -19,20 +19,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 page_head('Sign up', 'auth');
 ?>
-<section class="card narrow">
-  <h1>Create your account</h1>
-  <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
-  <?php if ($notice): ?><p class="alert ok" role="status"><?= h($notice) ?></p><?php endif; ?>
-  <form method="post" data-validate>
-    <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
-    <label>Email <input type="email" name="email" value="<?= h($email) ?>" required autocomplete="email"></label>
-    <label>Password
-      <span class="pw"><input type="password" name="password" minlength="8" required autocomplete="new-password" data-strength>
-      <button type="button" class="link" data-toggle-pw>Show</button></span>
-      <span class="meter" data-meter><i></i></span><small data-meter-text>At least 8 characters</small>
-    </label>
-    <button class="btn full">Create account</button>
-  </form>
-  <p class="alt">Already have an account? <a href="/login.php">Log in</a></p>
-</section>
+<div class="auth-split">
+  <aside class="auth-hero">
+    <div class="hero">
+      <h1>Dahil hindi lahat ng masarap, dapat mahal.</h1>
+      <p>Tell us your budget. We'll show real recipes that fit it, with the cost of every ingredient and every serving.</p>
+      <div class="ticker" aria-hidden="true">
+        <span>₱0</span><small>a day for a student in a dorm</small>
+      </div>
+    </div>
+  </aside>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
+      <?php if ($notice): ?><p class="alert ok" role="status"><?= h($notice) ?></p><?php endif; ?>
+      <form method="post" data-validate>
+        <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+        <label>Email <input type="email" name="email" value="<?= h($email) ?>" required autocomplete="email"></label>
+        <label>Password
+          <span class="pw"><input type="password" name="password" minlength="8" required autocomplete="new-password" data-strength>
+          <button type="button" class="link" data-toggle-pw>Show</button></span>
+          <span class="meter" data-meter><i></i></span><small data-meter-text>At least 8 characters</small>
+        </label>
+        <button class="btn full">Create account</button>
+      </form>
+      <p class="alt">Already have an account? <a href="/login.php">Log in</a></p>
+    </div>
+  </section>
+</div>
 <?php page_foot(); ?>

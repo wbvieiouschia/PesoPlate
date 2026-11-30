@@ -12,18 +12,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 page_head('Log in', 'auth');
 ?>
-<section class="card narrow">
-  <h1>Welcome back</h1>
-  <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
-  <form method="post" data-validate>
-    <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
-    <label>Email <input type="email" name="email" value="<?= h($email) ?>" required autocomplete="email"></label>
-    <label>Password
-      <span class="pw"><input type="password" name="password" required autocomplete="current-password">
-      <button type="button" class="link" data-toggle-pw>Show</button></span>
-    </label>
-    <button class="btn full">Log in</button>
-  </form>
-  <p class="alt">New here? <a href="/signup.php">Create an account</a></p>
-</section>
+<div class="auth-split">
+  <aside class="auth-hero">
+    <div class="hero">
+      <h1>Dahil hindi lahat ng masarap, dapat mahal.</h1>
+      <p>Tell us your budget. We'll show real recipes that fit it, with the cost of every ingredient and every serving.</p>
+      <div class="ticker" aria-hidden="true">
+        <span>₱0</span><small>a day for a student in a dorm</small>
+      </div>
+    </div>
+  </aside>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
+      <form method="post" data-validate>
+        <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+        <label>Email <input type="email" name="email" value="<?= h($email) ?>" required autocomplete="email"></label>
+        <label>Password
+          <span class="pw"><input type="password" name="password" required autocomplete="current-password">
+          <button type="button" class="link" data-toggle-pw>Show</button></span>
+        </label>
+        <button class="btn full">Log in</button>
+      </form>
+      <p class="alt">New here? <a href="/signup.php">Create an account</a></p>
+    </div>
+  </section>
+</div>
 <?php page_foot(); ?>
