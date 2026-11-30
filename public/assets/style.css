@@ -41,7 +41,7 @@ body.auth main{max-width:none;padding:0}
 .auth-hero .hero{padding:0}
 .auth-hero .hero h1{color:var(--ink)}
 .auth-hero .ticker span{color:var(--green)}
-.auth-panel{background:#fff;padding:clamp(2rem,6vw,4rem);display:flex;align-items:center;justify-content:center;color:#14241a}
+.auth-panel{background:#f0f6f2;padding:clamp(2rem,6vw,4rem);display:flex;align-items:center;justify-content:center;color:#14241a}
 .auth-card{width:100%;max-width:420px;color:#14241a}
 .auth-card h1{color:#14241a}
 .auth-card label{color:#14241a}
