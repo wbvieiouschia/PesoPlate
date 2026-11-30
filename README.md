@@ -1,7 +1,7 @@
 # PesoPlate
 
 ## Setup
-1. Create a Supabase project. In **SQL Editor** run, in order: `database/001_schema.sql`, `002_seed.sql`, `003_recipes.sql`, `004_products.sql`, `005_store_prices.sql`, `006_features.sql`.
+1. Create a Supabase project. In **SQL Editor** run, in order: `database/001_schema.sql`, `002_seed.sql`, `003_recipes.sql`, `004_products.sql`, `005_store_prices.sql`, `006_features.sql`, `007_profile.sql`.
 2. Copy `.env.example` to `.env` and fill it in.
 3. PHP 8.1+ with `pdo_pgsql` and `curl`.
 4. `php -S localhost:8000 -t public`
@@ -10,7 +10,7 @@
 
 ## Deploying (Render + Supabase)
 
-1. Create a Supabase project. In **SQL Editor** run, in order: `database/001_schema.sql`, `002_seed.sql`, `003_recipes.sql`, `004_products.sql`, `005_store_prices.sql`, `006_features.sql`.
+1. Create a Supabase project. In **SQL Editor** run, in order: `database/001_schema.sql`, `002_seed.sql`, `003_recipes.sql`, `004_products.sql`, `005_store_prices.sql`, `006_features.sql`, `007_profile.sql`.
 2. In Render, create a new **Web Service** from this repo (Docker). Render will build the `Dockerfile`.
 3. Set the environment variables listed in `.env.example` (use the Supabase **Session pooler** connection string for `DB_*`, and your project URL/keys for `SUPABASE_*`). Set `APP_ENV=production`.
 4. Render's health check hits `/health.php`.
