@@ -18,30 +18,35 @@ $rows->execute([$user['id']]);
 $rows = $rows->fetchAll();
 page_head('Cooked Recipes', 'app');
 ?>
-<h1>Cooked Recipes</h1>
-<p class="hint">Your cooking history.</p>
+<header class="page-head">
+  <h1>Cooked recipes</h1>
+  <p class="hint">Log what you cooked and what it really cost. It counts against your weekly budget.</p>
+</header>
 
 <section class="card">
-  <h2>Log a cooked recipe</h2>
-  <form method="post">
+  <h2>Log a meal</h2>
+  <form method="post" class="form-grid">
     <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
     <input type="hidden" name="action" value="add_cooked">
     <label>Title <input type="text" name="title" required></label>
     <label>Emoji <input type="text" name="emoji" value="🍲" maxlength="4"></label>
     <label>Cost (₱) <input type="number" name="cost" step="0.01" value="0"></label>
     <label>Servings <input type="number" name="servings" value="2" min="1"></label>
-    <label>Notes <textarea name="notes" rows="2"></textarea></label>
-    <button class="btn full" style="margin-top:1rem">Save</button>
+    <label class="span">Notes <textarea name="notes" rows="2" placeholder="Swaps, tips, would you cook it again?"></textarea></label>
+    <button class="btn span">Save meal</button>
   </form>
 </section>
 
 <?php foreach ($rows as $r): ?>
-  <article class="card" style="margin-top:1rem">
-    <h2><?= h($r['emoji']) ?> <?= h($r['title']) ?></h2>
-    <p class="hint"><?= h($r['date_cooked'] ?? date('M j, Y', strtotime($r['created_at']))) ?></p>
-    <p><b>₱<?= number_format($r['actual_cost'], 2) ?></b> for <?= (int)$r['servings'] ?> servings</p>
-    <?php if ($r['notes']): ?><p><?= h($r['notes']) ?></p><?php endif; ?>
+  <article class="card entry">
+    <span class="emoji"><?= h($r['emoji'] ?: '🍲') ?></span>
+    <div class="entry-body">
+      <h2><?= h($r['title']) ?></h2>
+      <p class="hint"><?= h($r['date_cooked'] ?? date('M j, Y', strtotime($r['created_at']))) ?> · <?= (int)$r['servings'] ?> servings</p>
+      <?php if ($r['notes']): ?><p><?= h($r['notes']) ?></p><?php endif; ?>
+    </div>
+    <b class="amt">₱<?= number_format($r['actual_cost'], 2) ?></b>
   </article>
 <?php endforeach; ?>
-<?php if (!$rows): ?><p>No cooked recipes yet.</p><?php endif; ?>
+<?php if (!$rows): ?><p class="empty">No meals logged yet. Your first one will show up here.</p><?php endif; ?>
 <?php page_foot(); ?>

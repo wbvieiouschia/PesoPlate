@@ -1,20 +1,94 @@
 <?php
-function page_head(string $title, string $body = ''): void { $u = current_user(); ?>
+// Small inline icon set (stroke icons, 24x24) used by the app shell and dashboard.
+function icon(string $name, int $size = 22): string {
+    static $p = [
+        'home'    => '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>',
+        'plan'    => '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+        'prices'  => '<path d="M3.5 12.5V4.5h8l9 9-8 8-9-9z"/><circle cx="8" cy="9" r="1.2"/>',
+        'grocery' => '<circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.5h11l1.8-8H6.2"/>',
+        'cooked'  => '<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-3z"/><path d="M8 7c0-1.5 1.5-1.5 1.5-3M12 7c0-1.5 1.5-1.5 1.5-3M16 7c0-1.5 1.5-1.5 1.5-3"/>',
+        'pantry'  => '<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 12h16M9 7.5h6M9 16h6"/>',
+        'feed'    => '<path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.5-4.6A8 8 0 1 1 20.5 12z"/>',
+        'more'    => '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
+        'logout'  => '<path d="M9.5 20.5h-5v-17h5M15.5 16.5l4.5-4.5-4.5-4.5M20 12H9.5"/>',
+        'plus'    => '<path d="M12 5v14M5 12h14"/>',
+        'arrow'   => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    ];
+    return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
+}
+
+function nav_items(): array {
+    // label, href, icon, pages that count as "inside" this item
+    return [
+        ['Home',    '/dashboard.php',    'home',    ['dashboard.php']],
+        ['Plan',    '/planner.php',      'plan',    ['planner.php', 'recipe.php']],
+        ['Prices',  '/prices.php',       'prices',  ['prices.php', 'store_prices.php']],
+        ['Grocery', '/grocery.php',      'grocery', ['grocery.php']],
+        ['Cooked',  '/cooked.php',       'cooked',  ['cooked.php']],
+        ['Pantry',  '/pantry.php',       'pantry',  ['pantry.php']],
+        ['Feed',    '/feed.php',         'feed',    ['feed.php']],
+    ];
+}
+
+function page_head(string $title, string $body = ''): void {
+    $u = current_user();
+    $shell = $u && !in_array($body, ['auth', 'onboard'], true);
+    $GLOBALS['__pp_shell'] = $shell;
+    $cur = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $bodyClass = trim(($shell ? 'inside ' : '') . $body);
+    ?>
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><?= h($title) ?> · PesoPlate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/logo1.png">
 <link rel="stylesheet" href="/assets/style.css">
+<?php if ($u): ?><link rel="stylesheet" href="/assets/app.css"><?php endif; ?>
   <script>document.documentElement.classList.add('js')</script>
   <script src="/assets/app.js" defer></script>
 </head>
-<body class="<?= h($body) ?>">
+<body class="<?= h($bodyClass) ?>">
+<?php if ($shell):
+    $name = ucfirst(strstr($u['email'] ?? '', '@', true) ?: 'You');
+    $items = nav_items();
+    $tab = ['Home', 'Plan', 'Grocery', 'Pantry'];
+?>
+<div class="shell">
+  <header class="topbar">
+    <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
+    <nav class="top-nav" aria-label="Main">
+      <?php foreach ($items as [$label, $href, $ic, $pages]): ?>
+        <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= $label ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="top-user">
+      <span class="who" title="<?= h($u['email'] ?? '') ?>"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></span>
+      <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Main">
+    <?php foreach ($items as [$label, $href, $ic, $pages]): if (!in_array($label, $tab, true)) continue; ?>
+      <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= icon($ic) ?><span><?= $label ?></span></a>
+    <?php endforeach; ?>
+    <button type="button" popovertarget="more" class="tab-more"><?= icon('more') ?><span>More</span></button>
+  </nav>
+  <div id="more" popover class="more-menu">
+    <?php foreach ($items as [$label, $href, $ic, $pages]): if (in_array($label, $tab, true)) continue; ?>
+      <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= icon($ic, 20) ?><?= $label ?></a>
+    <?php endforeach; ?>
+    <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button><?= icon('logout', 20) ?>Log out</button></form>
+  </div>
+
+  <div class="stage">
+    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a></header>
+<main>
+<?php else: ?>
 <header class="top">
   <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
   <?php if ($u): ?>
@@ -22,5 +96,9 @@ function page_head(string $title, string $body = ''): void { $u = current_user()
   <?php endif; ?>
 </header>
 <main>
-<?php }
-function page_foot(): void { echo "</main>\n</body>\n</html>"; }
+<?php endif;
+}
+
+function page_foot(): void {
+    echo !empty($GLOBALS['__pp_shell']) ? "</main>\n  </div>\n</div>\n</body>\n</html>" : "</main>\n</body>\n</html>";
+}

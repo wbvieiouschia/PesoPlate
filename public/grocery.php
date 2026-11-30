@@ -46,42 +46,50 @@ foreach ($lists as $l) {
 }
 page_head('Grocery', 'app');
 ?>
-<h1>Grocery Lists</h1>
-<p class="hint">Track what you need to buy.</p>
+<header class="page-head">
+  <h1>Grocery lists</h1>
+  <p class="hint">Track what you need to buy and stay under budget.</p>
+</header>
 
 <section class="card">
-  <h2>Create a list</h2>
-  <form method="post" class="row">
+  <h2>New list</h2>
+  <form method="post" class="inline-form">
     <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
     <input type="hidden" name="action" value="create_list">
     <label>Name <input type="text" name="name" value="My list"></label>
     <label>Budget (₱) <input type="number" name="budget" step="1"></label>
-    <button class="btn" style="margin-top:1rem">Create</button>
+    <button class="btn">Create list</button>
   </form>
 </section>
 
 <?php foreach ($lists as $l): ?>
-  <section class="card" style="margin-top:1rem">
-    <h2><?= h($l['name']) ?> <?php if ($l['budget']): ?><small>(budget ₱<?= number_format($l['budget'],2) ?>)</small><?php endif; ?></h2>
-    <form method="post" class="row" style="margin-bottom:1rem">
+  <?php $its = $itemsByList[$l['id']]; $done = count(array_filter($its, fn($i) => $i['checked'])); $est = array_sum(array_map(fn($i) => (float)$i['actual_price'], $its)); ?>
+  <section class="card list">
+    <div class="list-head">
+      <h2><?= h($l['name']) ?></h2>
+      <?php if ($its): ?><small><?= $done ?> of <?= count($its) ?> bought</small><?php endif; ?>
+    </div>
+    <?php if ($l['budget']): ?><p class="hint">Budget ₱<?= number_format($l['budget'], 2) ?><?php if ($est > 0): ?> · ₱<?= number_format($est, 2) ?> so far<?php endif; ?></p><?php endif; ?>
+    <?php if ($its): ?><div class="bar slim" role="img" aria-label="<?= $done ?> of <?= count($its) ?> items bought"><i style="width:<?= round($done / count($its) * 100) ?>%"></i></div><?php endif; ?>
+    <form method="post" class="inline-form">
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
       <input type="hidden" name="action" value="add_item">
       <input type="hidden" name="list_id" value="<?= $l['id'] ?>">
       <label>Item <input type="text" name="custom_name" required></label>
       <label>Qty <input type="number" name="quantity" value="1" step="0.1" min="0.1"></label>
-      <button class="btn ghost" style="margin-top:1rem">Add</button>
+      <button class="btn ghost">Add item</button>
     </form>
     <ul class="ings">
       <?php foreach ($itemsByList[$l['id']] as $it): ?>
-        <li>
-          <a href="?toggle=<?= $it['id'] ?>" class="link"><?= $it['checked'] ? '✅' : '⬜' ?></a>
-          <?= h($it['custom_name']) ?> × <?= (float)$it['quantity'] ?>
-          <?php if ($it['actual_price']): ?> — ₱<?= number_format($it['actual_price'],2) ?><?php endif; ?>
+        <li class="<?= $it['checked'] ? 'done' : '' ?>">
+          <a href="?toggle=<?= $it['id'] ?>" class="check" role="checkbox" aria-checked="<?= $it['checked'] ? 'true' : 'false' ?>" aria-label="Mark <?= h($it['custom_name']) ?> as <?= $it['checked'] ? 'not bought' : 'bought' ?>"></a>
+          <span class="t"><?= h($it['custom_name']) ?> <small>× <?= (float)$it['quantity'] ?></small></span>
+          <?php if ($it['actual_price']): ?><span class="c">₱<?= number_format($it['actual_price'],2) ?></span><?php endif; ?>
         </li>
       <?php endforeach; ?>
-      <?php if (!$itemsByList[$l['id']]): ?><li><small class="hint">No items yet.</small></li><?php endif; ?>
+      <?php if (!$itemsByList[$l['id']]): ?><li><small class="hint">No items yet. Add the first one above.</small></li><?php endif; ?>
     </ul>
   </section>
 <?php endforeach; ?>
-<?php if (!$lists): ?><p>No lists yet. Create one above.</p><?php endif; ?>
+<?php if (!$lists): ?><p class="empty">No lists yet. Create one above.</p><?php endif; ?>
 <?php page_foot(); ?>
