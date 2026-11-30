@@ -19,6 +19,9 @@ function icon(string $name, int $size = 22): string {
         'image'   => '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3.5 3.5L16 13l4 4.5"/>',
         'swap'    => '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
         'arrow'   => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        'users'   => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.7c2.2.6 3.5 2.4 3.5 5.3"/>',
+        'wallet'  => '<path d="M4 8V6.5A1.5 1.5 0 0 1 5.5 5H17a1 1 0 0 1 1 1v2"/><rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M15.5 13.75h2.5"/>',
+        'book'    => '<path d="M12 6.5C10.3 5.2 8 4.7 3.5 4.7v13c4.5 0 6.8.5 8.5 1.8 1.7-1.3 4-1.8 8.5-1.8v-13C16 4.7 13.7 5.2 12 6.5z"/><path d="M12 6.5v13"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
 }
@@ -32,6 +35,33 @@ function nav_items(): array {
         ['Grocery', '/grocery.php',  'grocery', ['grocery.php']],
         ['Recipes', '/cooked.php',   'cooked',  ['cooked.php']],
     ];
+}
+
+// Items for the sub-header bar: Feed | Planner | + | Recipes (n) | Grocery (n).
+// label, href, icon, pages that count as "inside" this item, badge key (or null)
+function subnav_items(): array {
+    return [
+        ['Feed',    '/feed.php',    'users',   ['feed.php'],                  null],
+        ['Planner', '/planner.php', 'wallet',  ['planner.php', 'recipe.php'], null],
+        ['Recipes', '/cooked.php',  'book',    ['cooked.php'],                'recipes'],
+        ['Grocery', '/grocery.php', 'grocery', ['grocery.php'],               'grocery'],
+    ];
+}
+
+// Badge numbers for the sub-header. Best-effort: a missing table must never break a page.
+function nav_counts(string $uid): array {
+    $out = ['recipes' => 0, 'grocery' => 0];
+    try {
+        $s = db()->prepare('SELECT COUNT(*) FROM cooked_recipes WHERE user_id=?');
+        $s->execute([$uid]);
+        $out['recipes'] = (int)$s->fetchColumn();
+    } catch (Throwable $e) {}
+    try {
+        $s = db()->prepare('SELECT COUNT(*) FROM grocery_items gi JOIN grocery_lists gl ON gl.id = gi.list_id WHERE gl.user_id=? AND NOT gi.checked');
+        $s->execute([$uid]);
+        $out['grocery'] = (int)$s->fetchColumn();
+    } catch (Throwable $e) {}
+    return $out;
 }
 
 function page_head(string $title, string $body = ''): void {
@@ -60,20 +90,30 @@ function page_head(string $title, string $body = ''): void {
 <?php if ($shell):
     $name = ucfirst(strstr($u['email'] ?? '', '@', true) ?: 'You');
     $items = nav_items();
+    $counts = nav_counts((string)$u['id']);
 ?>
 <div class="shell">
   <header class="topbar">
     <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
-    <nav class="top-nav" aria-label="Main">
-      <?php foreach ($items as [$label, $href, $ic, $pages]): ?>
-        <a href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>><?= $label ?></a>
-      <?php endforeach; ?>
-    </nav>
     <div class="top-user">
       <span class="who" title="<?= h($u['email'] ?? '') ?>"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></span>
       <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
     </div>
   </header>
+
+  <nav class="subnav" aria-label="Primary">
+    <div class="subnav-in">
+      <?php foreach (subnav_items() as $i => [$label, $href, $ic, $pages, $badge]): ?>
+        <?php if ($i === 2): ?>
+          <div class="sn-mid"><a class="sn-add" href="/feed.php?compose=1" data-new-post aria-label="Create a post or recipe" title="Share a meal"><?= icon('plus', 26) ?></a></div>
+        <?php endif; ?>
+        <a class="sn-item<?= $badge ? ' has-badge' : '' ?>" href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>>
+          <?= icon($ic, 18) ?><span><?= $label ?></span>
+          <?php if ($badge): ?><em class="sn-badge sn-<?= $badge ?>"><?= (int)$counts[$badge] ?></em><?php endif; ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </nav>
 
   <nav class="tabbar" aria-label="Main">
     <?php foreach ($items as [$label, $href, $ic, $pages]): ?>
