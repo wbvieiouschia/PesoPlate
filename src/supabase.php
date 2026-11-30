@@ -4,7 +4,7 @@ require_once __DIR__ . '/env.php';
 // Helper for calling Supabase REST APIs (Auth, Storage) from PHP.
 function supabase_request(string $method, string $path, ?array $body = null, ?string $userJwt = null, bool $useServiceKey = false): array {
     $key = $useServiceKey ? env('SUPABASE_SERVICE_KEY') : env('SUPABASE_ANON_KEY');
-    $ch = curl_init(rtrim(env('SUPABASE_URL'), '/') . $path);
+    $ch = curl_init(rtrim((string)env('SUPABASE_URL', ''), '/') . $path);
     curl_setopt_array($ch, [
         CURLOPT_CUSTOMREQUEST  => $method,
         CURLOPT_RETURNTRANSFER => true,
