@@ -33,9 +33,14 @@ function start_session(array $d): bool {
 // Returns null on success, 'confirm' if the email must be confirmed first, or an error message.
 function sign_up(string $email, string $password): ?string {
     $r = supabase_request('POST', '/auth/v1/signup', ['email' => $email, 'password' => $password]);
-    if ($r['status'] >= 400) return auth_error($r);
+    if ($r['status'] >= 400) return auth_error($r) ?: 'Something went wrong. Please try again.';
+    // Supabase returns 200 with an empty identities array when the email is already registered.
+    if (!empty($r['data']['user']['id']) && isset($r['data']['user']['identities']) && $r['data']['user']['identities'] === []) {
+        return 'That email is already registered. Try logging in instead.';
+    }
     if (!empty($r['data']['access_token']) && start_session($r['data'])) { return null; }
-    return 'confirm';
+    if (!empty($r['data']['user']['id'])) return 'confirm';
+    return auth_error($r) ?: 'Something went wrong. Please try again.';
 }
 
 function sign_in(string $email, string $password): ?string {

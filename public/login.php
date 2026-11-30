@@ -39,4 +39,15 @@ page_head('Log in', 'auth');
     </div>
   </section>
 </div>
+<script>
+  // Show a friendly message when arriving from an email-confirmation link.
+  if (location.hash && (location.hash.includes('type=signup') || location.hash.includes('access_token'))) {
+    const banner = document.createElement('div');
+    banner.className = 'alert ok';
+    banner.setAttribute('role', 'status');
+    banner.textContent = 'Email confirmed. You can close this tab.';
+    document.querySelector('.auth-panel, main')?.prepend(banner);
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+</script>
 <?php page_foot(); ?>
