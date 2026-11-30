@@ -19,8 +19,6 @@ function page_head(string $title, string $body = ''): void { $u = current_user()
   <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
   <?php if ($u): ?>
     <nav><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
-  <?php else: ?>
-    <nav><a href="/login.php">Log in</a><a class="btn small" href="/signup.php">Sign up</a></nav>
   <?php endif; ?>
 </header>
 <main>
