@@ -8,6 +8,13 @@
 5. Supabase > Authentication > Providers > Email: turn **Confirm email** off while developing.
 6. Check http://localhost:8000/health.php, then sign up at /signup.php.
 
+## Deploying (Render + Supabase)
+
+1. Create a Supabase project. In **SQL Editor** run, in order: `database/001_schema.sql`, `002_seed.sql`, `003_recipes.sql`, `004_products.sql`, `005_store_prices.sql`.
+2. In Render, create a new **Web Service** from this repo (Docker). Render will build the `Dockerfile`.
+3. Set the environment variables listed in `.env.example` (use the Supabase **Session pooler** connection string for `DB_*`, and your project URL/keys for `SUPABASE_*`). Set `APP_ENV=production`.
+4. Render's health check hits `/health.php`.
+
 ## Notes
 - Lowest supported budget is 50 pesos per meal (150 a day, 1,050 a week). See `MIN_MEAL_BUDGET` in `src/recipes.php`.
 - Recipe costs come from the source article's 2024 estimates. Rice is added at 10 pesos per person (`RICE_PER_PERSON`).

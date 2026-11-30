@@ -19,13 +19,13 @@ function per_meal(float $amount, string $period): float { return $amount / ['mea
 function load_recipe(int $id): ?array {
     $s = db()->prepare('SELECT * FROM recipes WHERE id = ?'); $s->execute([$id]);
     $r = $s->fetch(); if (!$r) return null;
-    $i = db()->prepare('SELECT * FROM recipe_ingredients WHERE recipe_id = ? ORDER BY id'); $i->execute([$id]);
+    $i = db()->prepare('SELECT ri.*, i.name AS name FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? ORDER BY ri.id'); $i->execute([$id]);
     $r['ingredients'] = $i->fetchAll(); $r['steps'] = json_decode($r['steps'], true) ?: [];
     $r['total'] = array_sum(array_column($r['ingredients'], 'est_cost'));
     return $r;
 }
 
 function ing_line(array $i, float $factor): string {
-    $q = (float)$i['qty'] * $factor;
-    return $i['qty'] > 0 ? trim(fmt_qty($q) . ' ' . $i['unit'] . ' ' . $i['name']) : $i['name'] . ' (to taste)';
+    $q = (float)$i['quantity'] * $factor;
+    return $i['quantity'] > 0 ? trim(fmt_qty($q) . ' ' . $i['unit'] . ' ' . $i['name']) : $i['name'] . ' (to taste)';
 }

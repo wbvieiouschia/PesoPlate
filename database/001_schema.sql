@@ -46,10 +46,13 @@ create table recipes (
 );
 
 create table recipe_ingredients (
+  id serial primary key,
   recipe_id int not null references recipes(id) on delete cascade,
   ingredient_id int not null references ingredients(id),
-  quantity numeric(10,3) not null,
-  primary key (recipe_id, ingredient_id)
+  quantity numeric(10,3) not null default 0,
+  unit text not null default '',
+  est_cost numeric(8,2) not null default 0,
+  unique (recipe_id, ingredient_id)
 );
 
 create table grocery_lists (

@@ -1,19 +1,26 @@
 -- Step 3: recipes with real source credit. Run in the Supabase SQL Editor after 001 and 002.
 -- Ingredient lists, amounts and cost estimates come from the source article (Woman.ph, 2024).
 -- Cooking steps are rewritten in PesoPlate's own words. Servings and times are PesoPlate estimates.
-drop table if exists recipe_ingredients;
 alter table recipes add column if not exists steps jsonb not null default '[]';
 alter table recipes add column if not exists summary text;
 
-create table recipe_ingredients (
-  id serial primary key,
-  recipe_id int not null references recipes(id) on delete cascade,
-  name text not null,
-  qty numeric(8,2) not null default 0,     -- 0 means "to taste"
-  unit text not null default '',
-  est_cost numeric(8,2) not null default 0 -- estimated peso cost for base_servings
-);
+-- Ensure every ingredient referenced by the recipes exists in `ingredients`.
+insert into ingredients (name, unit, category)
+select v.name, v.unit, 'recipe'
+from (values
+  ('mung beans (monggo)','cup'),('water','cups'),('onion','medium'),('garlic','cloves'),
+  ('tomato','medium'),('fish sauce','tbsp'),('malunggay or spinach leaves','cup'),
+  ('carrot (optional)','small'),('cooking oil','tbsp'),('salt and pepper','to taste'),
+  ('chicharon, crushed','cup'),('togue (bean sprouts)','cup'),('carrot','small'),
+  ('soy sauce','tbsp'),('eggplants','medium'),('eggs',''),('kangkong','bunch'),
+  ('vinegar','tbsp'),('tilapia or bangus','medium'),('tomatoes','medium'),
+  ('ampalaya (bitter melon)','medium'),('miso paste','tbsp'),('firm tofu, cubed','block'),
+  ('spinach or other leafy greens','cup')
+) as v(name, unit)
+where not exists (select 1 from ingredients i where lower(i.name) = lower(v.name));
+
 alter table recipe_ingredients enable row level security;
+drop policy if exists "public read" on recipe_ingredients;
 create policy "public read" on recipe_ingredients for select using (true);
 
 delete from recipes where source_name = 'Woman.ph';
@@ -36,8 +43,8 @@ insert into recipes (title, summary, source_name, source_url, cook_time_min, bas
 ('Ginisang tokwa with miso','Golden fried tofu in a savory miso and tomato sauce.','Woman.ph','https://woman.ph/10-filipino-dishes-that-are-healthy-and-easy-to-make-at-home/',20,2,'{stove}','{vegetarian,no_pork}','{soy}',
  '["Fry the cubed tofu in oil until golden on all sides, then set it aside.","In the same pan, fry the garlic, onion and tomato until soft.","Stir in the miso and soy sauce with a little water and simmer a couple of minutes to make a sauce.","Return the tofu, add the greens, and cook until they wilt. Season and serve with rice."]');
 
-insert into recipe_ingredients (recipe_id, name, qty, unit, est_cost)
-select r.id, v.name, v.qty, v.unit, v.cost from recipes r join (values
+insert into recipe_ingredients (recipe_id, ingredient_id, quantity, unit, est_cost)
+select r.id, i.id, v.qty, v.unit, v.cost from recipes r join (values
  ('Ginisang monggo','mung beans (monggo)',1,'cup',20),('Ginisang monggo','water',2,'cups',0),('Ginisang monggo','onion',1,'medium',5),('Ginisang monggo','garlic',3,'cloves',2),('Ginisang monggo','tomato',1,'medium',7),('Ginisang monggo','fish sauce',1,'tbsp',5),('Ginisang monggo','malunggay or spinach leaves',0.5,'cup',10),('Ginisang monggo','carrot (optional)',1,'small',8),('Ginisang monggo','cooking oil',1,'tbsp',3),('Ginisang monggo','salt and pepper',0,'to taste',0),
  ('Ginisang monggo with chicharon','mung beans (monggo)',1,'cup',20),('Ginisang monggo with chicharon','water',2,'cups',0),('Ginisang monggo with chicharon','onion',1,'small',5),('Ginisang monggo with chicharon','garlic',3,'cloves',2),('Ginisang monggo with chicharon','tomato',1,'medium',7),('Ginisang monggo with chicharon','fish sauce',1,'tbsp',3),('Ginisang monggo with chicharon','chicharon, crushed',1,'cup',20),('Ginisang monggo with chicharon','cooking oil',1,'tbsp',3),('Ginisang monggo with chicharon','salt and pepper',0,'to taste',0),
  ('Ginisang togue','togue (bean sprouts)',1,'cup',15),('Ginisang togue','onion',1,'medium',5),('Ginisang togue','garlic',3,'cloves',2),('Ginisang togue','carrot',1,'small',8),('Ginisang togue','soy sauce',1,'tbsp',2),('Ginisang togue','cooking oil',1,'tbsp',3),('Ginisang togue','salt and pepper',0,'to taste',0),
@@ -46,4 +53,5 @@ select r.id, v.name, v.qty, v.unit, v.cost from recipes r join (values
  ('Paksiw na isda','tilapia or bangus',1,'medium',35),('Paksiw na isda','tomatoes',2,'medium',7),('Paksiw na isda','onion',1,'small',5),('Paksiw na isda','vinegar',2,'tbsp',2),('Paksiw na isda','soy sauce',1,'tbsp',2),('Paksiw na isda','water',1,'cup',0),('Paksiw na isda','salt and pepper',0,'to taste',0),
  ('Ginisang ampalaya with egg','ampalaya (bitter melon)',1,'medium',10),('Ginisang ampalaya with egg','eggs',2,'',10),('Ginisang ampalaya with egg','onion',1,'small',5),('Ginisang ampalaya with egg','garlic',2,'cloves',2),('Ginisang ampalaya with egg','tomato',1,'',7),('Ginisang ampalaya with egg','soy sauce',1,'tbsp',3),('Ginisang ampalaya with egg','cooking oil',1,'tbsp',3),('Ginisang ampalaya with egg','salt and pepper',0,'to taste',0),
  ('Ginisang tokwa with miso','miso paste',1,'tbsp',10),('Ginisang tokwa with miso','firm tofu, cubed',1,'block',25),('Ginisang tokwa with miso','onion',1,'small',5),('Ginisang tokwa with miso','garlic',2,'cloves',2),('Ginisang tokwa with miso','tomato',1,'small',7),('Ginisang tokwa with miso','spinach or other leafy greens',1,'cup',10),('Ginisang tokwa with miso','soy sauce',1,'tbsp',3),('Ginisang tokwa with miso','cooking oil',1,'tbsp',3)
-) as v(title,name,qty,unit,cost) on v.title = r.title;
+) as v(title,name,qty,unit,cost) on v.title = r.title
+join ingredients i on lower(i.name) = lower(v.name);

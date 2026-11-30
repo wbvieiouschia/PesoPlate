@@ -27,7 +27,7 @@ page_head($r['title']);
   <h2>Ingredients</h2>
   <ul class="ings">
   <?php foreach ($r['ingredients'] as $i): ?>
-    <li data-qty="<?= (float)$i['qty'] ?>" data-unit="<?= h($i['unit']) ?>" data-name="<?= h($i['name']) ?>" data-cost="<?= (float)$i['est_cost'] ?>">
+    <li data-qty="<?= (float)$i['quantity'] ?>" data-unit="<?= h($i['unit']) ?>" data-name="<?= h($i['name']) ?>" data-cost="<?= (float)$i['est_cost'] ?>">
       <span class="t"><?= h(ing_line($i, $f)) ?></span><span class="c"><?= $i['est_cost'] > 0 ? peso($i['est_cost'] * $f) : '' ?></span></li>
   <?php endforeach; ?>
   </ul>
