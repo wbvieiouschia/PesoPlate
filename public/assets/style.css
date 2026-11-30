@@ -1,4 +1,4 @@
-:root{--bg:#111827;--ink:#f3f4f6;--muted:#9ca3af;--green:#22c55e;--green-d:#86efac;--sun:#f6c026;--red:#f87171;--line:#374151;--card:#1f2937;
+:root{--bg:#111827;--ink:#eaf2ec;--muted:#9bb0a3;--green:#4cc786;--green-d:#86efac;--sun:#f6c026;--red:#f87171;--line:#2a3d31;--card:#14241a;
   --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1a14;--ink:#eaf2ec;--muted:#9bb0a3;--green:#4cc786;--green-d:#7fe0ab;--line:#2a3d31;--card:#16251c}}
 *{box-sizing:border-box}
