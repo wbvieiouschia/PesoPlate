@@ -27,7 +27,7 @@
   const pw = document.querySelector('[data-strength]');
   if (pw) {
     const bar = document.querySelector('[data-meter] i'), txt = document.querySelector('[data-meter-text]');
-    const levels = [['Too short', '#c8372d', 15], ['Weak', '#c8372d', 35], ['Okay', '#e0a800', 60], ['Good', '#3aa56b', 80], ['Strong', '#1d7a4a', 100]];
+    const levels = [['Too short', '#c8372d', 15], ['Weak', '#c8372d', 35], ['Okay', '#e0a800', 60], ['Good', '#F5B81C', 80], ['Strong', '#d9a112', 100]];
     pw.addEventListener('input', () => {
       const v = pw.value;
       let s = v.length >= 8 ? 1 : 0;

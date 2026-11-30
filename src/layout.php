@@ -15,7 +15,7 @@ function page_head(string $title, string $body = ''): void { $u = current_user()
 </head>
 <body class="<?= h($body) ?>">
 <header class="top">
-  <a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10" fill="#4cc786" opacity=".18"/><ellipse cx="16" cy="18" rx="9" ry="3.5" fill="none" stroke="#1d7a4a" stroke-width="2"/><path d="M16 9c-2-3-6-3-6 0 0 2 2 3 4 2 1-.5 2-1 2-2z" fill="#4cc786"/><circle cx="13" cy="17" r="1.2" fill="#14241a"/><circle cx="19" cy="17" r="1.2" fill="#14241a"/><path d="M13 20.5c1.5 2 4.5 2 6 0" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>Peso<span>Plate</span></a>
+  <a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10" fill="#F5B81C" opacity=".18"/><ellipse cx="16" cy="18" rx="9" ry="3.5" fill="none" stroke="#d9a112" stroke-width="2"/><path d="M16 9c-2-3-6-3-6 0 0 2 2 3 4 2 1-.5 2-1 2-2z" fill="#F5B81C"/><circle cx="13" cy="17" r="1.2" fill="#111827"/><circle cx="19" cy="17" r="1.2" fill="#111827"/><path d="M13 20.5c1.5 2 4.5 2 6 0" stroke="#111827" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>Peso<span>Plate</span></a>
   <?php if ($u): ?>
     <nav><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
   <?php else: ?>
