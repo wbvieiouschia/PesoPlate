@@ -10,7 +10,7 @@ a{color:var(--green-d)}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:.5rem clamp(1rem,4vw,2.5rem)}
 .top nav{display:flex;gap:1rem;align-items:center}
-.logo{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;gap:.2rem}
+.logo{display:inline-flex;flex-direction:row;align-items:center;text-decoration:none;gap:.5rem}
 .logo-img{height:1.8rem;width:auto;display:block}
 .logo-text{font-weight:800;font-size:.7rem;letter-spacing:.08em;line-height:1}
 .logo-peso{color:#f3f4f6}
@@ -39,11 +39,12 @@ small{color:var(--muted)}.alt{text-align:center;margin:1.2rem 0 0}
 /* auth split layout */
 body.auth main{max-width:none;padding:0}
 .auth-split{display:grid;grid-template-columns:1.35fr 1fr;min-height:calc(100vh - 60px);background:#111827}
-.auth-logo{height:5rem;width:auto;margin-bottom:.75rem}
-.auth-logo-text{font-weight:800;font-size:1.6rem;letter-spacing:.12em;line-height:1;margin-bottom:2rem}
+.auth-logo{height:4rem;width:auto}
+.auth-logo-text{font-weight:800;font-size:1.6rem;letter-spacing:.12em;line-height:1}
 .auth-logo-text .logo-peso{color:#f3f4f6}
 .auth-logo-text .logo-plate{color:var(--green)}
 .auth-hero{background:#1f2937;padding:clamp(2rem,6vw,4rem);display:flex;flex-direction:column;align-items:flex-start;border-right:1px solid var(--line);color:#f3f4f6;min-height:100vh}
+.auth-brand{display:flex;flex-direction:row;align-items:center;gap:.75rem;margin-bottom:2rem}
 .auth-hero .hero h1{color:#f3f4f6}
 .auth-hero .hero p{color:#9ca3af}
 .auth-hero .ticker span{color:#F5B81C}
