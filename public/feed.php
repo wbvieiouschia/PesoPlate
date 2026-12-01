@@ -142,7 +142,6 @@ page_head('Feed', 'app');
 ?>
 <header class="page-head">
   <h1>Feed</h1>
-  <p class="hint">See what the community is cooking, and share your own budget meals.</p>
 </header>
 
 <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>

@@ -91,7 +91,6 @@ page_head('Plan', 'planner');
 ?>
 <header class="page-head">
   <h1>Plan</h1>
-  <p class="hint">Meals that fit your peso budget, one recipe or a whole 1, 3 or 7-day plan.</p>
 </header>
 
 <form method="get" class="card planner" data-planner data-min="<?= MIN_MEAL_BUDGET ?>">
