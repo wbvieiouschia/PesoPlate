@@ -1,91 +1,188 @@
 <?php
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/layout.php';
+require_once __DIR__ . '/../src/recipes.php';
+require_once __DIR__ . '/../src/feed_view.php';
 require_login();
 $user = current_user();
-$p = get_profile($user['id']);
-if (!$p || !$p['situation']) redirect('/onboarding.php');
+$me = $user['id'];
+$mine = get_profile($me);
+if (!$mine || !$mine['situation']) redirect('/onboarding.php');
+
+// Whose profile: ?id=<user id> shows another cook, otherwise your own.
+$vid = (string)($_GET['id'] ?? $me);
+if (!preg_match('/^[0-9a-f-]{36}$/i', $vid)) $vid = $me;
+$own = $vid === $me;
+$p = $own ? $mine : get_profile($vid);
+if (!$p) { http_response_code(404); page_head('Not found', 'app'); echo '<p>That profile does not exist. <a href="/feed.php">Back to the feed</a></p>'; page_foot(); exit; }
 
 $msg = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_profile') {
+if ($own && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_profile') {
     csrf_check();
     $display = trim($_POST['display_name'] ?? '');
     $username = trim($_POST['username'] ?? '');
-    // basic username validation
     if ($username !== '' && !preg_match('/^[a-zA-Z0-9_.]{3,30}$/', $username)) {
         $msg = 'Username must be 3-30 chars: letters, numbers, _ or .';
     } else {
         try {
             db()->prepare('UPDATE profiles SET display_name=?, username=? WHERE id=?')
-                ->execute([$display === '' ? null : $display, $username === '' ? null : $username, $user['id']]);
+                ->execute([$display === '' ? null : $display, $username === '' ? null : $username, $me]);
             $msg = 'Profile updated.';
-            $p = get_profile($user['id']);
+            $p = get_profile($me);
         } catch (Throwable $e) {
             $msg = 'That username may already be taken.';
         }
     }
 }
 
-// User's posts
-$posts = db()->prepare('SELECT * FROM community_posts WHERE user_id=? ORDER BY created_at DESC');
-$posts->execute([$user['id']]);
-$posts = $posts->fetchAll();
-// Cooked recipes
-$cooked = db()->prepare('SELECT * FROM cooked_recipes WHERE user_id=? ORDER BY created_at DESC');
-$cooked->execute([$user['id']]);
-$cooked = $cooked->fetchAll();
+$tabs = $own ? ['posts' => 'Posts', 'recipes' => 'Recipes', 'cooked' => 'Cooked', 'edit' => 'Edit profile'] : ['posts' => 'Posts', 'recipes' => 'Recipes'];
+$tab = array_key_exists($_GET['tab'] ?? ($msg !== '' ? 'edit' : ''), $tabs) ? ($_GET['tab'] ?? 'edit') : 'posts';
+$self = fn(string $t) => '/profile.php?' . http_build_query(array_filter(['id' => $own ? null : $vid, 'tab' => $t === 'posts' ? null : $t]));
 
-$displayName = $p['display_name'] ?: ($p['username'] ?: $user['email']);
-$username = $p['username'] ?: '';
-$initial = strtoupper(substr($displayName, 0, 1));
-page_head('Profile', 'app');
+$name = trim((string)($p['display_name'] ?? '')) ?: (trim((string)($p['username'] ?? '')) ?: ($own ? ucfirst(strstr($user['email'] ?? '', '@', true) ?: 'You') : 'PesoPlate cook'));
+$handle = trim((string)($p['username'] ?? ''));
+$myName = trim((string)($mine['display_name'] ?? '')) ?: (trim((string)($mine['username'] ?? '')) ?: 'You');
+
+$count = function (string $sql, array $args): int { try { $s = db()->prepare($sql); $s->execute($args); return (int)$s->fetchColumn(); } catch (Throwable $e) { return 0; } };
+$nPosts = $count('SELECT COUNT(*) FROM community_posts WHERE user_id=?', [$vid]);
+$nRecipes = $count('SELECT COUNT(*) FROM recipes WHERE owner_id=?' . ($own ? '' : ' AND is_shared'), [$vid]);
+$nFollowers = $count('SELECT COUNT(*) FROM follows WHERE followee_id=?', [$vid]);
+$nFollowing = $count('SELECT COUNT(*) FROM follows WHERE follower_id=?', [$vid]);
+$following = !$own && $count('SELECT COUNT(*) FROM follows WHERE follower_id=? AND followee_id=?', [$me, $vid]) > 0;
+$peso = fn(float $n) => '₱' . (floor($n) == $n ? number_format($n) : number_format($n, 2));
+
+$posts = []; $comments = []; $recipes = []; $cooked = []; $loadError = null;
+try {
+    if ($tab === 'posts') {
+        $s = db()->prepare("SELECT p.*, pr.display_name, pr.username, pr.avatar_url,
+            p.likes_count + (SELECT COUNT(*) FROM post_likes WHERE post_id=p.id) AS likes,
+            p.made_this_count + (SELECT COUNT(*) FROM post_made WHERE post_id=p.id) AS made,
+            (SELECT COUNT(*) FROM post_comments WHERE post_id=p.id) AS ncomments,
+            EXISTS (SELECT 1 FROM post_likes WHERE post_id=p.id AND user_id=?) AS liked,
+            EXISTS (SELECT 1 FROM post_saves WHERE post_id=p.id AND user_id=?) AS saved,
+            EXISTS (SELECT 1 FROM post_made  WHERE post_id=p.id AND user_id=?) AS made_by_me,
+            EXISTS (SELECT 1 FROM follows WHERE follower_id=? AND followee_id=p.user_id) AS following
+            FROM community_posts p LEFT JOIN profiles pr ON pr.id = p.user_id
+            WHERE p.user_id = ? ORDER BY p.created_at DESC LIMIT 50");
+        $s->execute([$me, $me, $me, $me, $vid]);
+        $posts = $s->fetchAll();
+        if ($posts) {
+            $ids = pg_array(array_map(fn($r) => (string)(int)$r['id'], $posts));
+            $c = db()->prepare("SELECT c.id, c.post_id, c.user_id, c.text, c.created_at, COALESCE(NULLIF(c.author_name,''), pr.display_name, 'PesoPlate cook') AS author
+                FROM post_comments c LEFT JOIN profiles pr ON pr.id = c.user_id WHERE c.post_id = ANY(?::int[]) ORDER BY c.created_at");
+            $c->execute([$ids]);
+            foreach ($c->fetchAll() as $row) $comments[(int)$row['post_id']][] = $row;
+        }
+    } elseif ($tab === 'recipes') {
+        $s = db()->prepare('SELECT r.*, (SELECT COALESCE(SUM(est_cost),0) FROM recipe_ingredients WHERE recipe_id=r.id) AS cost
+            FROM recipes r WHERE r.owner_id = ?' . ($own ? '' : ' AND r.is_shared') . ' ORDER BY r.created_at DESC');
+        $s->execute([$vid]);
+        $recipes = $s->fetchAll();
+    } elseif ($tab === 'cooked') {
+        $s = db()->prepare('SELECT * FROM cooked_recipes WHERE user_id=? ORDER BY created_at DESC');
+        $s->execute([$me]);
+        $cooked = $s->fetchAll();
+    }
+} catch (Throwable $e) {
+    error_log('profile load failed: ' . $e->getMessage());
+    $loadError = $tab === 'recipes'
+        ? 'Recipes could not load. Run database/009_user_recipes.sql in the Supabase SQL editor.'
+        : 'This could not load. If you just added these features, run database/008_feed.sql in the Supabase SQL editor.';
+}
+
+page_head($name, 'app');
 ?>
-<h1>Profile</h1>
-
-<section class="card" style="display:flex;align-items:center;gap:1rem">
-  <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:var(--green);color:#111827;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem">
-    <?= h($initial) ?>
+<div id="feed-posts" class="pf">
+<section class="card pf-head">
+  <div class="pf-cover" aria-hidden="true"></div>
+  <div class="pf-bar">
+    <?= avatar_html($name, $p['avatar_url'] ?? null, 'pf-avatar') ?>
+    <div class="pf-id">
+      <h1><?= h($name) ?></h1>
+      <p><?= $handle !== '' ? '@' . h($handle) : '' ?><?= $own && $handle !== '' ? ' · ' : '' ?><?= $own ? h($user['email'] ?? '') : '' ?></p>
+    </div>
+    <div class="pf-actions">
+      <?php if ($own): ?>
+        <a class="pf-btn" href="<?= h($self('edit')) ?>">Edit profile</a>
+        <a class="pf-btn primary" href="/new_post.php"><?= icon('plus', 16) ?> Create</a>
+      <?php else: ?>
+        <?= feed_form('follow', 0, csrf_token(), '<button class="follow-btn pf-follow' . ($following ? ' on' : '') . '" data-author="' . h($vid) . '" aria-pressed="' . ($following ? 'true' : 'false') . '"><span class="f-off">Follow</span><span class="f-on">Following</span></button>', '<input type="hidden" name="author_id" value="' . h($vid) . '">', 'inline') ?>
+      <?php endif; ?>
+    </div>
   </div>
-  <div>
-    <b style="font-size:1.2rem"><?= h($displayName) ?></b>
-    <?php if ($username): ?><p class="hint" style="margin:0">@<?= h($username) ?></p><?php endif; ?>
-    <p class="hint" style="margin:.2rem 0 0"><?= h($user['email']) ?></p>
+  <dl class="pf-stats">
+    <div><dt>Posts</dt><dd><?= $nPosts ?></dd></div>
+    <div><dt>Recipes</dt><dd><?= $nRecipes ?></dd></div>
+    <div><dt>Followers</dt><dd><?= $nFollowers ?></dd></div>
+    <div><dt>Following</dt><dd><?= $nFollowing ?></dd></div>
+  </dl>
+  <nav class="pf-tabs" aria-label="Profile sections">
+    <?php foreach ($tabs as $k => $label): ?>
+      <a href="<?= h($self($k)) ?>" <?= $tab === $k ? 'aria-current="page"' : '' ?>><?= h($label) ?></a>
+    <?php endforeach; ?>
+  </nav>
+</section>
+
+<?php if ($loadError): ?><p class="alert" role="alert"><?= h($loadError) ?></p><?php endif; ?>
+
+<?php if ($tab === 'posts'): ?>
+  <?php foreach ($posts as $post) echo render_post($post, $comments[(int)$post['id']] ?? [], $me, csrf_token()); ?>
+  <?php if (!$posts && !$loadError): ?>
+    <section class="card feed-empty">
+      <h2>No posts yet</h2>
+      <p class="empty"><?= $own ? 'Share a meal you cooked and it will show up here.' : h($name) . ' has not posted yet.' ?></p>
+      <?php if ($own): ?><a class="btn small" href="/new_post.php">Create a post</a><?php endif; ?>
+    </section>
+  <?php endif; ?>
+
+<?php elseif ($tab === 'recipes'): ?>
+  <?php if ($recipes): ?>
+  <div class="pf-grid">
+    <?php foreach ($recipes as $r):
+        $serv = max(1, (int)$r['base_servings']); $cost = (float)$r['cost'];
+        $gear = array_map('recipe_pretty', pg_list($r['equipment'])); $diet = array_map('recipe_pretty', pg_list($r['dietary'])); ?>
+      <a class="card pf-recipe" href="/recipe.php?id=<?= (int)$r['id'] ?>&people=<?= min(12, $serv) ?>">
+        <span class="pf-emoji"><?= h(recipe_emoji($r['title'])) ?></span>
+        <div>
+          <h2><?= h($r['title']) ?></h2>
+          <p><?= $peso($cost) ?> · <?= $serv ?> serving<?= $serv === 1 ? '' : 's' ?> · <?= $peso($cost / $serv) ?> each</p>
+          <p class="pf-tags"><?php foreach (array_merge($gear, $diet) as $t): ?><span><?= h($t) ?></span><?php endforeach; ?><?php if ($own): ?><span class="<?= !empty($r['is_shared']) ? 'pub' : 'priv' ?>"><?= !empty($r['is_shared']) ? 'Shared' : 'Private' ?></span><?php endif; ?></p>
+        </div>
+      </a>
+    <?php endforeach; ?>
   </div>
-</section>
+  <?php elseif (!$loadError): ?>
+    <section class="card feed-empty">
+      <h2>No recipes yet</h2>
+      <p class="empty"><?= $own ? 'Write your own recipe and it will be listed here.' : h($name) . ' has not shared a recipe yet.' ?></p>
+      <?php if ($own): ?><a class="btn small" href="/new_post.php?tab=recipe">Create a recipe</a><?php endif; ?>
+    </section>
+  <?php endif; ?>
 
-<section class="card" style="margin-top:1rem">
-  <h2>Settings</h2>
-  <?php if ($msg): ?><p class="alert ok" role="status"><?= h($msg) ?></p><?php endif; ?>
-  <form method="post">
-    <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
-    <input type="hidden" name="action" value="save_profile">
-    <label>Display name <input type="text" name="display_name" value="<?= h($p['display_name'] ?? '') ?>" maxlength="80"></label>
-    <label>Username <input type="text" name="username" value="<?= h($username) ?>" maxlength="30" placeholder="e.g. juan_cooks"></label>
-    <button class="btn full" style="margin-top:1rem">Save changes</button>
-  </form>
-</section>
+<?php elseif ($tab === 'cooked'): ?>
+  <section class="card pf-list">
+    <h2>Cooked recipes</h2>
+    <?php if (!$cooked): ?><p class="hint">Nothing logged yet. Tap “I made this” on a recipe to add it.</p><?php endif; ?>
+    <?php foreach ($cooked as $c): ?>
+      <article>
+        <b><?= h($c['emoji'] ?: '🍲') ?> <?= h($c['title']) ?></b>
+        <p class="hint"><?= $peso((float)$c['actual_cost']) ?> for <?= (int)$c['servings'] ?> · <?= h($c['date_cooked'] ?: date('M j, Y', strtotime($c['created_at']))) ?></p>
+      </article>
+    <?php endforeach; ?>
+  </section>
 
-<section class="card" style="margin-top:1rem">
-  <h2>My posts</h2>
-  <?php if (!$posts): ?><p class="hint">No posts yet.</p><?php endif; ?>
-  <?php foreach ($posts as $post): ?>
-    <article style="padding:.75rem 0;border-bottom:1px solid var(--line)">
-      <b><?= h($post['title']) ?></b>
-      <p class="hint" style="margin:.2rem 0 0"><?= h($post['forum']) ?> · <?= h(date('M j, Y', strtotime($post['created_at']))) ?></p>
-      <?php if ($post['caption']): ?><p style="margin:.3rem 0 0"><?= h($post['caption']) ?></p><?php endif; ?>
-    </article>
-  <?php endforeach; ?>
-</section>
-
-<section class="card" style="margin-top:1rem">
-  <h2>Cooked recipes</h2>
-  <?php if (!$cooked): ?><p class="hint">No cooked recipes yet.</p><?php endif; ?>
-  <?php foreach ($cooked as $c): ?>
-    <article style="padding:.75rem 0;border-bottom:1px solid var(--line)">
-      <b><?= h($c['emoji']) ?> <?= h($c['title']) ?></b>
-      <p class="hint" style="margin:.2rem 0 0">₱<?= number_format($c['actual_cost'],2) ?> for <?= (int)$c['servings'] ?> · <?= h($c['date_cooked'] ?: date('M j, Y', strtotime($c['created_at']))) ?></p>
-    </article>
-  <?php endforeach; ?>
-</section>
-
+<?php elseif ($tab === 'edit'): ?>
+  <section class="card pf-edit">
+    <h2>Edit profile</h2>
+    <?php if ($msg): ?><p class="alert ok" role="status"><?= h($msg) ?></p><?php endif; ?>
+    <form method="post" action="<?= h($self('edit')) ?>">
+      <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+      <input type="hidden" name="action" value="save_profile">
+      <label>Display name <input type="text" name="display_name" value="<?= h($p['display_name'] ?? '') ?>" maxlength="80"></label>
+      <label>Username <input type="text" name="username" value="<?= h($handle) ?>" maxlength="30" placeholder="e.g. juan_cooks"></label>
+      <button class="btn full" style="margin-top:1rem">Save changes</button>
+    </form>
+  </section>
+<?php endif; ?>
+</div>
 <?php page_foot(); ?>

@@ -58,7 +58,7 @@ function render_post(array $p, array $comments, string $me, string $csrf): strin
   <header class="fb-head">
     <?= avatar_html($name, $p['avatar_url'] ?? null) ?>
     <div class="fb-who">
-      <div class="fb-name"><b><?= h($name) ?></b>
+      <div class="fb-name"><b><?= $p['user_id'] ? '<a class="fb-author" href="/profile.php?id=' . h($p['user_id']) . '">' . h($name) . '</a>' : h($name) ?></b>
         <?php if (!$own && $p['user_id']): ?>
           <?= feed_form('follow', $id, $csrf, '<button class="follow-btn' . $on(!empty($p['following'])) . '" data-author="' . h($p['user_id']) . '" aria-pressed="' . (!empty($p['following']) ? 'true' : 'false') . '"><span class="f-off">Follow</span><span class="f-on">Following</span></button>', '<input type="hidden" name="author_id" value="' . h($p['user_id']) . '">', 'inline') ?>
         <?php endif; ?>

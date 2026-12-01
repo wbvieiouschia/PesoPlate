@@ -110,7 +110,7 @@ function page_head(string $title, string $body = ''): void {
       <button class="top-search-go" aria-label="Search">Search</button>
     </form>
     <div class="top-user">
-      <span class="who" title="<?= h($u['email'] ?? '') ?>"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></span>
+      <a class="who" href="/profile.php" title="My profile"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></a>
       <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
     </div>
   </header>
@@ -136,6 +136,7 @@ function page_head(string $title, string $body = ''): void {
   </nav>
   <div id="more" popover class="more-menu">
     <a href="/dashboard.php" <?= $cur === 'dashboard.php' ? 'aria-current="page"' : '' ?>><?= icon('home', 20) ?>Dashboard</a>
+    <a href="/profile.php" <?= $cur === 'profile.php' ? 'aria-current="page"' : '' ?>><?= icon('users', 20) ?>My profile</a>
     <a href="/pantry.php" <?= $cur === 'pantry.php' ? 'aria-current="page"' : '' ?>><?= icon('pantry', 20) ?>Pantry</a>
     <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button><?= icon('logout', 20) ?>Log out</button></form>
   </div>
