@@ -39,7 +39,8 @@ small{color:var(--muted)}.alt{text-align:center;margin:1.2rem 0 0}
 /* auth split layout */
 body.auth main{max-width:none;padding:0}
 .auth-split{display:grid;grid-template-columns:1.35fr 1fr;min-height:calc(100vh - 60px);background:#111827}
-.auth-hero{background:#1f2937;padding:clamp(2rem,6vw,4rem);display:flex;align-items:center;border-right:1px solid var(--line);color:#f3f4f6}
+.auth-logo{height:3rem;width:auto;margin-bottom:1.5rem}
+.auth-hero{background:#1f2937;padding:clamp(2rem,6vw,4rem);display:flex;flex-direction:column;align-items:flex-start;border-right:1px solid var(--line);color:#f3f4f6}
 .auth-hero .hero h1{color:#f3f4f6}
 .auth-hero .hero p{color:#9ca3af}
 .auth-hero .ticker span{color:#F5B81C}
