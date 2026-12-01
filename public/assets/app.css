@@ -381,27 +381,25 @@ body.inside .seg label:has(input:checked) span{background:var(--navy);color:#fff
   .slot{grid-template-columns:4.4rem minmax(0,1fr) auto}
 }
 
-/* ---------- Header navigation (desktop): Feed | Planner | + | Recipes | Grocery, centered in the top bar ---------- */
+/* ---------- Sub-header bar: Feed | Planner | + | Recipes | Grocery (desktop) ---------- */
+.subnav{position:sticky;top:4.4rem;z-index:24;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.subnav-in{max-width:56rem;margin:0 auto;padding:.4rem clamp(.5rem,2vw,1rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:.25rem}
+.sn-item{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem .5rem;border:1px solid transparent;border-radius:.85rem;color:#3B4763;font:700 .95rem var(--body);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.sn-item:hover{background:var(--wash);color:var(--navy)}
+.sn-item[aria-current=page]{background:var(--yellow-soft);border-color:var(--yellow);color:var(--navy);box-shadow:0 1px 2px rgba(15,27,51,.06)}
+.sn-badge{display:inline-grid;place-items:center;min-width:1.3rem;height:1.3rem;padding:0 .4rem;border-radius:2rem;font:800 .7rem/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums}
+.sn-recipes{background:var(--navy);color:#fff}
+.sn-grocery{background:var(--yellow);color:var(--navy)}
+.sn-mid{display:flex;justify-content:center}
+.sn-add{display:grid;place-items:center;width:3.2rem;height:2.7rem;border-radius:.95rem;background:linear-gradient(135deg,var(--yellow),var(--yellow-d));color:var(--navy);box-shadow:0 6px 14px -4px rgba(224,163,10,.7);text-decoration:none;transition:transform .12s,box-shadow .15s,filter .15s}
+.sn-add:hover{filter:brightness(1.05);box-shadow:0 8px 18px -4px rgba(224,163,10,.8)}
+.sn-add:active{transform:scale(.95)}
+.sn-add .ic{stroke-width:2.6}
+@media (prefers-reduced-motion:reduce){.sn-item,.sn-add{transition:none}.sn-add:active{transform:none}}
+
+/* Desktop: the sticky stack is now top bar + sub-header, so anchors and sticky side panels sit lower */
 @media (min-width:861px){
-  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1rem}
-  .topbar .top-user{justify-self:end;min-width:0}
-  .topbar .who{max-width:9rem}
-  .topbar .side-out{white-space:nowrap}
+  .feed-side{top:9rem}
+  .card.day,.fb-post{scroll-margin-top:9rem}
 }
-.top-nav{display:flex;align-items:center;gap:.3rem}
-.tn-item{display:flex;align-items:center;gap:.5rem;padding:.6rem .85rem;border:1px solid transparent;border-radius:.85rem;color:#C5CDE0;font:700 .92rem var(--body);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.tn-item:hover{background:var(--navy-2);color:#fff}
-.tn-item[aria-current=page]{background:rgba(245,184,28,.16);border-color:var(--yellow);color:#fff}
-.tn-badge{display:inline-grid;place-items:center;min-width:1.3rem;height:1.3rem;padding:0 .4rem;border-radius:2rem;font:800 .7rem/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums}
-.tn-recipes{background:#fff;color:var(--navy)}
-.tn-grocery{background:var(--yellow);color:var(--navy)}
-.tn-add{display:grid;place-items:center;flex:none;width:3.3rem;height:2.9rem;margin:0 .5rem;border-radius:1rem;background:linear-gradient(135deg,#FFD24D,var(--yellow) 55%,var(--yellow-d));color:var(--navy);text-decoration:none;box-shadow:0 0 0 4px rgba(245,184,28,.25),0 10px 22px -6px rgba(245,184,28,.8);transition:transform .15s,box-shadow .2s,filter .15s;animation:tn-pulse 2.8s ease-out 1.2s 2}
-.tn-add .ic{stroke-width:2.8}
-.tn-add:hover{transform:scale(1.07);filter:brightness(1.06);box-shadow:0 0 0 6px rgba(245,184,28,.35),0 14px 28px -6px rgba(245,184,28,.9)}
-.tn-add:active{transform:scale(.95)}
-.tn-add:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@keyframes tn-pulse{0%,100%{box-shadow:0 0 0 4px rgba(245,184,28,.25),0 10px 22px -6px rgba(245,184,28,.8)}60%{box-shadow:0 0 0 14px rgba(245,184,28,0),0 10px 22px -6px rgba(245,184,28,.8)}}
-@media (prefers-reduced-motion:reduce){.tn-item,.tn-add{transition:none;animation:none}.tn-add:hover,.tn-add:active{transform:none}}
-/* tighter on smaller desktops: icon-only log out, smaller item padding */
-@media (max-width:1100px){.tn-item{padding:.6rem .6rem}.side-out span{display:none}}
-@media (max-width:980px){.tn-item .ic{display:none}.tn-item{padding:.6rem .5rem}}
+@media (max-width:860px){.subnav{display:none}}

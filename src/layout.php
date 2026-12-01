@@ -37,7 +37,7 @@ function nav_items(): array {
     ];
 }
 
-// Items for the header navigation: Feed | Planner | + | Recipes (n) | Grocery (n).
+// Items for the sub-header bar: Feed | Planner | + | Recipes (n) | Grocery (n).
 // label, href, icon, pages that count as "inside" this item, badge key (or null)
 function subnav_items(): array {
     return [
@@ -48,7 +48,7 @@ function subnav_items(): array {
     ];
 }
 
-// Badge numbers for the header navigation. Best-effort: a missing table must never break a page.
+// Badge numbers for the sub-header. Best-effort: a missing table must never break a page.
 function nav_counts(string $uid): array {
     $out = ['recipes' => 0, 'grocery' => 0];
     try {
@@ -95,23 +95,25 @@ function page_head(string $title, string $body = ''): void {
 <div class="shell">
   <header class="topbar">
     <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
-    <nav class="top-nav" aria-label="Primary">
-      <?php foreach (subnav_items() as $i => [$label, $href, $ic, $pages, $badge]): ?>
-        <?php if ($i === 2): ?>
-          <a class="tn-add" href="/feed.php?compose=1" data-new-post aria-label="Create a post or recipe" title="Share a meal"><?= icon('plus', 26) ?></a>
-        <?php endif; ?>
-        <a class="tn-item" href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>>
-          <?= icon($ic, 18) ?><span><?= $label ?></span>
-          <?php if ($badge): ?><em class="tn-badge tn-<?= $badge ?>"><?= (int)$counts[$badge] ?></em><?php endif; ?>
-        </a>
-      <?php endforeach; ?>
-    </nav>
     <div class="top-user">
       <span class="who" title="<?= h($u['email'] ?? '') ?>"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></span>
       <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
     </div>
   </header>
 
+  <nav class="subnav" aria-label="Primary">
+    <div class="subnav-in">
+      <?php foreach (subnav_items() as $i => [$label, $href, $ic, $pages, $badge]): ?>
+        <?php if ($i === 2): ?>
+          <div class="sn-mid"><a class="sn-add" href="/feed.php?compose=1" data-new-post aria-label="Create a post or recipe" title="Share a meal"><?= icon('plus', 26) ?></a></div>
+        <?php endif; ?>
+        <a class="sn-item<?= $badge ? ' has-badge' : '' ?>" href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>>
+          <?= icon($ic, 18) ?><span><?= $label ?></span>
+          <?php if ($badge): ?><em class="sn-badge sn-<?= $badge ?>"><?= (int)$counts[$badge] ?></em><?php endif; ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </nav>
 
   <nav class="tabbar" aria-label="Main">
     <?php foreach ($items as [$label, $href, $ic, $pages]): ?>
