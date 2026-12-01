@@ -98,6 +98,16 @@ function page_head(string $title, string $body = ''): void {
 <body class="<?= h($bodyClass) ?>">
 <?php if ($shell):
     $name = ucfirst(strstr($u['email'] ?? '', '@', true) ?: 'You');
+    // Top-right chip: profile photo and username (falls back to display name, then the part of the email before the @).
+    $meLabel = $name; $meAvatar = null;
+    try {
+        $mp = get_profile((string)$u['id']);
+        if ($mp) {
+            $meLabel = trim((string)($mp['username'] ?? '')) ?: (trim((string)($mp['display_name'] ?? '')) ?: $name);
+            $av = trim((string)($mp['avatar_url'] ?? ''));
+            if ($av !== '' && preg_match('#^(https?://|/uploads/)#i', $av)) $meAvatar = $av;
+        }
+    } catch (Throwable $e) {}
     $items = nav_items();
     $counts = nav_counts((string)$u['id']);
 ?>
@@ -110,7 +120,9 @@ function page_head(string $title, string $body = ''): void {
       <button class="top-search-go" aria-label="Search">Search</button>
     </form>
     <div class="top-user">
-      <a class="who" href="/profile.php" title="My profile"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></a>
+      <a class="who" href="/profile.php" title="My profile">
+        <?php if ($meAvatar): ?><img class="who-av" src="<?= h($meAvatar) ?>" alt=""><?php else: ?><i><?= h(mb_strtoupper(mb_substr($meLabel, 0, 1))) ?></i><?php endif; ?>
+        <span><?= h($meLabel) ?></span></a>
       <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
     </div>
   </header>
