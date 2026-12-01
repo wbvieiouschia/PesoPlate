@@ -21,6 +21,9 @@ function icon(string $name, int $size = 22): string {
         'arrow'   => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'users'   => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.7c2.2.6 3.5 2.4 3.5 5.3"/>',
         'wallet'  => '<path d="M4 8V6.5A1.5 1.5 0 0 1 5.5 5H17a1 1 0 0 1 1 1v2"/><rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M15.5 13.75h2.5"/>',
+        'search'  => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+        'info'    => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
+        'x'       => '<path d="M6 6l12 12M18 6 6 18"/>',
         'book'    => '<path d="M12 6.5C10.3 5.2 8 4.7 3.5 4.7v13c4.5 0 6.8.5 8.5 1.8 1.7-1.3 4-1.8 8.5-1.8v-13C16 4.7 13.7 5.2 12 6.5z"/><path d="M12 6.5v13"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';

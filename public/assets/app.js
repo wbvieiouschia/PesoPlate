@@ -230,3 +230,50 @@
     });
   }
 })();
+
+// ---------- Grocery: live filter, in-place add / check / remove, toast ----------
+(() => {
+  const root = document.querySelector('[data-grocery]'); if (!root) return;
+  const q = root.querySelector('#gq'), none = root.querySelector('#gr-none');
+  const cards = [...root.querySelectorAll('.gr-prod')];
+  const filter = () => {
+    const t = q.value.trim().toLowerCase(), c = root.querySelector('[name=gcat]:checked').value;
+    let n = 0;
+    cards.forEach(el => { const ok = (!t || el.dataset.text.includes(t)) && (!c || el.dataset.cat === c); el.hidden = !ok; if (ok) n++; });
+    none.hidden = n > 0;
+  };
+  root.addEventListener('input', e => { if (e.target === q) filter(); });
+  root.addEventListener('change', e => { if (e.target.name === 'gcat') filter(); });
+  filter();
+
+  const toast = msg => {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add('out'), 1800); setTimeout(() => t.remove(), 2300);
+  };
+  // Re-fetch the page and swap in the fresh list panel, button counts and header badges. Filters and scroll stay put.
+  const refresh = async () => {
+    const focusId = document.activeElement && document.activeElement.id;
+    const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+    const side = doc.querySelector('#gr-side'); if (side) root.querySelector('#gr-side').replaceWith(side);
+    doc.querySelectorAll('.gr-add[data-ing]').forEach(nb => {
+      const ob = root.querySelector('.gr-add[data-ing="' + nb.dataset.ing + '"]');
+      if (ob) ob.querySelector('.lbl').textContent = nb.querySelector('.lbl').textContent;
+    });
+    const oldBadges = document.querySelectorAll('.sn-badge, .tn-badge');
+    doc.querySelectorAll('.sn-badge, .tn-badge').forEach((b, i) => { if (oldBadges[i]) oldBadges[i].textContent = b.textContent; });
+    if (focusId) { const el = document.getElementById(focusId); if (el) el.focus(); }
+  };
+  root.addEventListener('submit', async e => {
+    const f = e.target.closest('form[data-ajax]'); if (!f) return;
+    e.preventDefault();
+    try {
+      const r = await fetch(f.getAttribute('action') || location.href, { method: 'POST', body: new FormData(f), headers: { 'X-Requested-With': 'fetch' } });
+      if (!r.ok) throw new Error(r.status);
+      if (f.dataset.toast) toast(f.dataset.toast);
+      await refresh();
+    } catch (err) { f.submit(); }
+  });
+  root.addEventListener('change', e => { if (e.target.matches('[data-autosubmit]')) e.target.form.requestSubmit(); });
+})();
