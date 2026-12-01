@@ -381,8 +381,8 @@ body.inside .seg label:has(input:checked) span{background:var(--navy);color:#fff
   .slot{grid-template-columns:4.4rem minmax(0,1fr) auto}
 }
 
-/* ---------- Sub-header bar: Feed | Planner | + | Recipes | Grocery (desktop) ---------- */
-.subnav{position:sticky;top:4.4rem;z-index:24;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+/* ---------- Bottom nav bar: Feed | Planner | + | Recipes | Grocery (desktop), fixed to the bottom ---------- */
+.subnav{position:fixed;left:0;right:0;bottom:0;z-index:24;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(15,27,51,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
 .subnav-in{max-width:56rem;margin:0 auto;padding:.4rem clamp(.5rem,2vw,1rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:.25rem}
 .sn-item{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem .5rem;border:1px solid transparent;border-radius:.85rem;color:#3B4763;font:700 .95rem var(--body);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .sn-item:hover{background:var(--wash);color:var(--navy)}
@@ -397,10 +397,10 @@ body.inside .seg label:has(input:checked) span{background:var(--navy);color:#fff
 .sn-add .ic{stroke-width:2.6}
 @media (prefers-reduced-motion:reduce){.sn-item,.sn-add{transition:none}.sn-add:active{transform:none}}
 
-/* Desktop: the sticky stack is now top bar + sub-header, so anchors and sticky side panels sit lower */
+/* Desktop: only the top bar sticks to the top; the nav is fixed to the bottom, so leave room for it */
 @media (min-width:861px){
-  .feed-side{top:9rem}
-  .card.day,.fb-post{scroll-margin-top:9rem}
+  body.inside main{padding-bottom:6.5rem}
+  .card.day,.fb-post{scroll-margin-bottom:6rem}
 }
 @media (max-width:860px){.subnav{display:none}}
 
