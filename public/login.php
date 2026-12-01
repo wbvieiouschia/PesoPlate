@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="auth-split">
   <aside class="auth-hero">
     <img src="/assets/logo1.png" alt="PesoPlate" class="auth-logo">
+    <span class="auth-logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span>
     <div class="hero">
       <h1>Dahil hindi lahat ng masarap, dapat mahal.</h1>
       <p>Tell us your budget. We'll show real recipes that fit it, with the cost of every ingredient and every serving.</p>
