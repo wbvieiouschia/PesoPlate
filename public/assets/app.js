@@ -328,3 +328,14 @@
     update();
   }
 })();
+
+// ---------- Edit profile: preview a newly chosen cover / profile photo ----------
+(() => {
+  document.querySelectorAll('[data-pf-file]').forEach(inp => inp.addEventListener('change', () => {
+    const f = inp.files[0]; if (!f) return;
+    const box = document.querySelector(`[data-pf-preview="${inp.dataset.pfFile}"]`); if (!box) return;
+    const url = URL.createObjectURL(f);
+    if (inp.dataset.pfFile === 'cover') { box.classList.add('has-img'); box.innerHTML = ''; const i = new Image(); i.src = url; i.alt = 'New cover photo'; box.appendChild(i); }
+    else { box.innerHTML = ''; const i = new Image(); i.src = url; i.alt = 'New profile photo'; i.className = 'avatar pf-avatar'; box.appendChild(i); }
+  }));
+})();

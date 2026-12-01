@@ -3,6 +3,7 @@ require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/layout.php';
 require_once __DIR__ . '/../src/recipes.php';
 require_once __DIR__ . '/../src/feed_view.php';
+require_once __DIR__ . '/../src/uploads.php';
 require_login();
 $user = current_user();
 $me = $user['id'];
@@ -24,13 +25,23 @@ if ($own && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') ==
     if ($username !== '' && !preg_match('/^[a-zA-Z0-9_.]{3,30}$/', $username)) {
         $msg = 'Username must be 3-30 chars: letters, numbers, _ or .';
     } else {
-        try {
-            db()->prepare('UPDATE profiles SET display_name=?, username=? WHERE id=?')
-                ->execute([$display === '' ? null : $display, $username === '' ? null : $username, $me]);
-            $msg = 'Profile updated.';
-            $p = get_profile($me);
-        } catch (Throwable $e) {
-            $msg = 'That username may already be taken.';
+        [$newAvatar, $e1] = save_post_photo($_FILES['avatar'] ?? null, 'avatars');
+        [$newCover, $e2] = save_post_photo($_FILES['cover'] ?? null, 'covers');
+        if ($e1 || $e2) {
+            $msg = $e1 ?: $e2;
+        } else {
+            try {
+                $set = ['display_name=?', 'username=?']; $args = [$display === '' ? null : $display, $username === '' ? null : $username];
+                if ($newAvatar) { $set[] = 'avatar_url=?'; $args[] = $newAvatar; } elseif (!empty($_POST['remove_avatar'])) { $set[] = 'avatar_url=NULL'; }
+                if ($newCover)  { $set[] = 'cover_url=?';  $args[] = $newCover; }  elseif (!empty($_POST['remove_cover']))  { $set[] = 'cover_url=NULL'; }
+                $args[] = $me;
+                db()->prepare('UPDATE profiles SET ' . implode(', ', $set) . ' WHERE id=?')->execute($args);
+                $msg = 'Profile updated.';
+                $p = get_profile($me);
+            } catch (Throwable $e) {
+                error_log('profile save failed: ' . $e->getMessage());
+                $msg = str_contains($e->getMessage(), 'cover_url') ? 'Cover photos need database/010_profile_cover.sql to be run in Supabase.' : 'That username may already be taken.';
+            }
         }
     }
 }
@@ -94,7 +105,8 @@ page_head($name, 'app');
 ?>
 <div id="feed-posts" class="pf">
 <section class="card pf-head">
-  <div class="pf-cover" aria-hidden="true"></div>
+  <?php $cover = safe_url($p['cover_url'] ?? null); ?>
+  <div class="pf-cover<?= $cover ? ' has-img' : '' ?>" aria-hidden="true"><?php if ($cover): ?><img src="<?= h($cover) ?>" alt=""><?php endif; ?></div>
   <div class="pf-bar">
     <?= avatar_html($name, $p['avatar_url'] ?? null, 'pf-avatar') ?>
     <div class="pf-id">
@@ -175,9 +187,25 @@ page_head($name, 'app');
   <section class="card pf-edit">
     <h2>Edit profile</h2>
     <?php if ($msg): ?><p class="alert ok" role="status"><?= h($msg) ?></p><?php endif; ?>
-    <form method="post" action="<?= h($self('edit')) ?>">
+    <form method="post" action="<?= h($self('edit')) ?>" enctype="multipart/form-data" class="pf-form">
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
       <input type="hidden" name="action" value="save_profile">
+
+      <div class="pf-pick">
+        <div class="pf-pick-head"><b>Cover photo</b>
+          <label class="pf-up"><?= icon('camera', 16) ?> <span>Change cover</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp" hidden data-pf-file="cover"></label></div>
+        <div class="pf-cover-edit<?= $cover ? ' has-img' : '' ?>" data-pf-preview="cover"><?php if ($cover): ?><img src="<?= h($cover) ?>" alt="Current cover photo"><?php endif; ?></div>
+        <?php if ($cover): ?><label class="pf-rm"><input type="checkbox" name="remove_cover" value="1"> Remove cover photo</label><?php endif; ?>
+      </div>
+
+      <div class="pf-pick">
+        <div class="pf-pick-head"><b>Profile photo</b>
+          <label class="pf-up"><?= icon('camera', 16) ?> <span>Change photo</span><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden data-pf-file="avatar"></label></div>
+        <div class="pf-avatar-edit" data-pf-preview="avatar"><?= avatar_html($name, $p['avatar_url'] ?? null, 'pf-avatar') ?></div>
+        <?php if (!empty($p['avatar_url'])): ?><label class="pf-rm"><input type="checkbox" name="remove_avatar" value="1"> Remove profile photo</label><?php endif; ?>
+      </div>
+      <p class="hint">JPG, PNG or WebP, up to 5 MB each.</p>
+
       <label>Display name <input type="text" name="display_name" value="<?= h($p['display_name'] ?? '') ?>" maxlength="80"></label>
       <label>Username <input type="text" name="username" value="<?= h($handle) ?>" maxlength="30" placeholder="e.g. juan_cooks"></label>
       <button class="btn full" style="margin-top:1rem">Save changes</button>
