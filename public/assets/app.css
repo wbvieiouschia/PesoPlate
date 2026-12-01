@@ -664,7 +664,9 @@ html.js .pl-apply{display:none}
 
 /* ---------- Create page (new_post.php): Create Post / Create Recipe ---------- */
 body.np-page{--np-orange:#EA580C;--np-orange-d:#C2410C;--np-green:#047857;--np-green-d:#065F46;--np-sand:#F8F5EF;--np-sand-line:#ECE5D6;--np-line:#D6DAE2}
-.np{max-width:34rem;margin:0 auto;padding:.4rem 0 2rem}
+.np{width:100%;max-width:34rem;margin:0 auto;padding:.4rem 0 2rem;box-sizing:border-box}
+.np,.np *{min-width:0}
+.np-card{box-sizing:border-box;width:100%;overflow:hidden}
 .np-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .np-card{background:#fff;border:1px solid var(--line);border-radius:1.2rem;box-shadow:var(--shadow);padding:1rem 1.1rem 1.2rem}
 .np-top{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:1rem}
@@ -678,7 +680,8 @@ body.inside .np-tab-recipe[aria-selected=true],body.inside .np-tab-recipe[aria-s
 .np-close:hover{background:#E3E5EA}
 
 .np-panel[hidden]{display:none}
-.np-panel{display:grid;gap:.95rem}
+.np-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:.95rem}
+.np-panel>*{max-width:100%;box-sizing:border-box}
 .np-panel .alert{margin:0;padding:.7rem .9rem;border-radius:.7rem;font-size:.92rem}
 .np-f{display:block;font-weight:700;font-size:.93rem;color:#111827}
 body.inside .np .np-f input[type=text],body.inside .np .np-f input[type=number],body.inside .np .np-f input[type=url],body.inside .np .np-f textarea,body.inside .np .np-f select,
@@ -699,12 +702,13 @@ body.inside .np-recipe button:focus-visible{outline:3px solid var(--np-green);ou
 .np-photo-head b{display:flex;align-items:center;gap:.45rem;color:#065F46;font-size:.95rem}
 .np-upload{padding:.5rem 1rem;border:1px solid var(--np-line);border-radius:.7rem;background:#fff;color:#111827;font:700 .88rem var(--body);cursor:pointer}
 .np-upload:hover{border-color:var(--np-orange);color:var(--np-orange-d)}
-.np-presets{display:flex;gap:.45rem;overflow-x:auto;padding:.7rem 0 .55rem;scrollbar-width:thin}
+.np-presets{max-width:100%;display:flex;gap:.45rem;overflow-x:auto;padding:.7rem 0 .55rem;scrollbar-width:thin}
 .np-preset{flex:none;display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;border:1px solid var(--np-line);border-radius:.6rem;background:#fff;color:#374151;font:600 .84rem var(--body);cursor:pointer;white-space:nowrap}
 .np-preset:hover{border-color:var(--np-green)}
 .np-preset[aria-pressed=true]{background:var(--np-green);border-color:var(--np-green);color:#fff}
 .np-preview{border-radius:.9rem;overflow:hidden;background:var(--np-green);aspect-ratio:16/9;display:grid;place-items:center}
-.np-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.np-preview{position:relative;width:100%}
+.np-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .np-preview img[hidden],.np-preview span[hidden]{display:none}
 .np-preview.empty{background:#fff;border:2px dashed var(--np-line)}
 .np-preview span{padding:1rem;text-align:center;color:var(--muted);font-weight:600;font-size:.9rem}
