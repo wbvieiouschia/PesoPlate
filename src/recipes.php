@@ -146,3 +146,18 @@ function add_to_grocery(string $userId, array $items): int {
     }
     return count($items);
 }
+
+
+// A friendly emoji for a recipe card, picked from words in its title.
+function recipe_emoji(string $title): string {
+    $t = mb_strtolower($title);
+    foreach ([
+        ['/talong|eggplant/', '🍆'], ['/misua|noodle|pancit|sotanghon|bihon|canton/', '🍜'], ['/tinola|chicken|manok/', '🍗'],
+        ['/kangkong|gulay|veggie|vegetable|ampalaya|malunggay greens|pako/', '🥬'], ['/itlog|egg|omelet|tortang/', '🍳'],
+        ['/sardin|bangus|tilapia|isda|fish|tuyo|dilis|galunggong/', '🐟'], ['/sinangag|fried rice|arroz|lugaw|arrozcaldo/', '🍚'],
+        ['/liempo|pork|baboy|lechon|adobo/', '🥩'], ['/monggo|munggo|mung|sinigang|sopas|soup|nilaga/', '🍲'], ['/tokwa|tofu/', '🥢'],
+    ] as [$re, $e]) if (preg_match($re, $t)) return $e;
+    return '🍲';
+}
+
+function recipe_pretty(string $s): string { return ucwords(str_replace('_', ' ', trim($s))); }

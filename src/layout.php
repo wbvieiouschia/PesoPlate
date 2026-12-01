@@ -25,6 +25,11 @@ function icon(string $name, int $size = 22): string {
         'info'    => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
         'x'       => '<path d="M6 6l12 12M18 6 6 18"/>',
         'camera'  => '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/>',
+        'clock'   => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        'external'=> '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        'utensils'=> '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.8-3.5 7v3H17"/>',
+        'spark'   => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+        'check'   => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
         'book'    => '<path d="M12 6.5C10.3 5.2 8 4.7 3.5 4.7v13c4.5 0 6.8.5 8.5 1.8 1.7-1.3 4-1.8 8.5-1.8v-13C16 4.7 13.7 5.2 12 6.5z"/><path d="M12 6.5v13"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';

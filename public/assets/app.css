@@ -547,3 +547,98 @@ body.inside a.ck-create{color:#fff}
   .ck-top{flex-wrap:wrap}
   .ck-shared{order:-1}
 }
+
+/* ---------- Planner: hero, three input panels, filter bar, gradient recipe cards ---------- */
+.pl-form{display:grid;gap:1rem;margin-top:0}
+.pl-hero{padding:clamp(1.1rem,3vw,1.6rem);border-radius:1.5rem}
+.pl-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem 1.5rem;flex-wrap:wrap;padding-bottom:1.1rem;border-bottom:1px solid var(--line)}
+.pl-hero-top>div:first-child{flex:1 1 16rem;min-width:0}
+.pl-mode{flex:none}
+.pl-hero h1{margin:.6rem 0 0;font-size:clamp(1.4rem,3.2vw,1.9rem)}
+.pl-seg{display:flex;gap:.25rem;padding:.3rem;background:var(--wash);border:1px solid var(--line);border-radius:1rem}
+.pl-seg label,.pl-pills label{position:relative;cursor:pointer}
+.pl-seg input,.pl-pills input{position:absolute;opacity:0;pointer-events:none}
+.pl-seg span{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem;border-radius:.8rem;font:700 .92rem var(--body);color:var(--muted);white-space:nowrap}
+.pl-seg label:has(input:checked) span{background:var(--navy);color:#fff;box-shadow:0 4px 10px -4px rgba(15,27,51,.5)}
+.pl-seg label:has(input:focus-visible) span,.pl-pills label:has(input:focus-visible) span{outline:3px solid var(--navy);outline-offset:2px}
+.pl-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.1rem}
+.pl-panel{padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:1.1rem;background:var(--wash)}
+body.inside .pl-panel h2{margin:0 0 .7rem;font:800 .75rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pl-amount{display:flex;align-items:center;gap:.6rem;font:800 1.4rem var(--display);color:var(--navy)}
+body.inside .pl-amount input{flex:1;min-width:0;width:auto;margin:0;padding:.55rem .9rem;border:1px solid var(--line);border-radius:.8rem;background:#fff;font:800 1.5rem var(--display);color:var(--navy)}
+.pl-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.pl-presets button{padding:.25rem .7rem;border:1px solid var(--line);border-radius:2rem;background:#fff;color:var(--navy);font:700 .8rem var(--body);cursor:pointer}
+.pl-presets button:hover{border-color:var(--navy);background:var(--yellow-soft)}
+.pl-panel .alert{margin:.7rem 0 0;font-size:.85rem}
+.pl-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.pl-pills span{display:block;text-align:center;padding:.6rem .9rem;border:1px solid var(--line);border-radius:.8rem;background:#fff;font:700 .88rem var(--body);color:var(--navy)}
+.pl-pills label:hover span{border-color:var(--navy)}
+.pl-pills label:has(input:checked) span{background:var(--yellow);border-color:var(--yellow);box-shadow:0 4px 10px -5px rgba(224,163,10,.8)}
+.pl-panel .hint{margin:.7rem 0 0;font-size:.82rem}
+.pl-panel .hint b{color:var(--navy)}
+.pl-step{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem;border:1px solid var(--line);border-radius:.9rem;background:#fff;text-align:center}
+.pl-step div{display:grid;gap:.1rem}
+.pl-step b{font:800 1.3rem var(--display);color:var(--navy)}
+.pl-step small{color:var(--muted);font-size:.78rem}
+.pl-step button{flex:none;width:2.3rem;height:2.3rem;border:0;border-radius:.7rem;background:var(--wash);color:var(--navy);font:700 1.2rem var(--body);cursor:pointer}
+.pl-step button:hover{background:var(--yellow)}
+.pl-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;padding:.9rem 1.1rem;border-radius:1.2rem}
+.pl-check{display:inline-flex;align-items:center;gap:.6rem;padding:.55rem 1rem;border:1.5px solid var(--line);border-radius:.8rem;background:#fff;font:700 .92rem var(--body);color:var(--navy);cursor:pointer}
+.pl-check input{position:absolute;opacity:0;pointer-events:none}
+.pl-check i{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:.4rem;border:2px solid var(--line);background:#fff;color:transparent}
+.pl-check:has(input:checked){border-color:var(--yellow);background:var(--yellow-soft)}
+.pl-check:has(input:checked) i{background:var(--navy);border-color:var(--navy);color:#fff}
+.pl-check:has(input:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
+.pl-tip{margin:0;color:var(--muted);font-size:.9rem}
+.pl-tip a{font-weight:700;text-decoration-color:var(--yellow)}
+.pl-selects{display:flex;flex-wrap:wrap;gap:.6rem;margin-left:auto}
+body.inside .pl-selects select{display:inline-block;width:auto;margin:0;padding:.6rem 2rem .6rem .9rem;border:1px solid var(--line);border-radius:.8rem;background-color:var(--wash);font:700 .88rem var(--body);color:var(--navy);cursor:pointer}
+.pl-apply{margin-left:auto}
+html.js .pl-apply{display:none}
+.pl-count{margin:1.4rem 0 .9rem;color:var(--muted);font-size:.92rem}
+.pl-count b{color:var(--navy)}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.1rem;align-items:stretch}
+.pl-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:1.4rem}
+.pl-head{padding:1.1rem 1.2rem 1.2rem;color:#fff;background:linear-gradient(135deg,#0F766E,#0E9F6E)}
+.pl-head.g1{background:linear-gradient(135deg,#3F6212,#65A30D)}
+.pl-head.g2{background:linear-gradient(135deg,#7C3AED,#4F46E5)}
+.pl-head.g3{background:linear-gradient(135deg,#C2410C,#EA8A0C)}
+.pl-head.g4{background:linear-gradient(135deg,#115E59,#0F9488)}
+.pl-head.g5{background:linear-gradient(135deg,#182A4D,#2F5AA8)}
+.pl-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-bottom:1.6rem}
+.pl-emoji{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:1rem;background:rgba(255,255,255,.2);font-size:1.7rem}
+.pl-badges{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.pl-for,.pl-within{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:2rem;font:800 .74rem var(--body);white-space:nowrap}
+.pl-for{background:rgba(15,27,51,.55)}
+.pl-within{background:#34D399;color:#04301F}
+.pl-head h3{margin:0 0 .3rem;font:800 1.15rem/1.25 var(--display);letter-spacing:0;color:#fff}
+.pl-head p{margin:0;font-size:.82rem;line-height:1.35;color:rgba(255,255,255,.92)}
+.pl-body{display:flex;flex-direction:column;gap:.8rem;flex:1;padding:1rem 1.1rem 1.1rem}
+.pl-cost{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:1rem;background:var(--wash)}
+.pl-cost small{display:block;font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pl-cost b{font:800 1.9rem var(--display);color:var(--navy);font-variant-numeric:tabular-nums}
+.pl-cost s{font:600 .8rem var(--body);color:var(--muted)}
+.pl-cost-r{text-align:right}
+.pl-cost-r b{display:block;font:800 .85rem var(--body)}
+.pl-cost-r span{font:800 .78rem var(--body);color:#17613A}
+.pl-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.pl-tag{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .65rem;border-radius:.6rem;background:var(--wash);color:var(--navy);font:700 .76rem var(--body)}
+.pl-tag.time{background:var(--yellow-soft);color:#7A5300}
+.pl-tag.warn{background:#FDECEA;color:#8F241C;border:1px solid #F6C7C2}
+.pl-source{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0;color:var(--muted);font-size:.78rem}
+.pl-source a{display:inline-flex;align-items:center;gap:.25rem;font-weight:800;color:var(--navy);white-space:nowrap}
+.pl-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto}
+.pl-actions form{margin:0;display:flex}
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.65rem .8rem;border:0;border-radius:.8rem;background:var(--wash);color:var(--navy);font:800 .82rem var(--body);text-decoration:none;white-space:nowrap;cursor:pointer;transition:filter .15s,background .15s}
+.pl-btn:hover{background:var(--line)}
+.pl-actions>.pl-btn{flex:1.1}
+.pl-btn.made{background:var(--yellow-soft);color:#7A5300}
+.pl-btn.made:hover{background:#FBE3A0}
+.pl-btn.list{background:var(--navy);color:#fff}
+.pl-btn.list:hover{background:var(--navy-2)}
+/* period pills share the row evenly */
+.pl-panel .pl-pills{flex-wrap:nowrap;gap:.35rem}
+.pl-panel .pl-pills label{flex:1}
+.pl-panel .pl-pills span{padding:.6rem .2rem;font-size:.84rem}
+@media (max-width:980px){.pl-panels{grid-template-columns:minmax(0,1fr)}.pl-selects,.pl-apply{margin-left:0}}
+@media (max-width:560px){.pl-selects{width:100%}body.inside .pl-selects select{flex:1 1 30%;min-width:0;padding-right:1.6rem}.pl-mode{width:100%}.pl-mode label{flex:1}.pl-seg span{justify-content:center;padding:.7rem .6rem;font-size:.85rem}}

@@ -99,17 +99,24 @@
     }));
   });
 
-  // Planner: live per-meal hint and the 50-peso floor
+  // Planner: live per-meal hint, the 50-peso floor, and apply changes as soon as they are made
   const pl = document.querySelector('[data-planner]');
   if (pl) {
     const amt = pl.querySelector('[name=amount]'), hint = pl.querySelector('[data-permeal]'), min = +pl.dataset.min;
+    const ppl = pl.querySelector('[name=people]'), pLabel = pl.querySelector('[data-people-label]'), pSub = pl.querySelector('[data-people-sub]');
     const div = { meal: 1, day: 3, week: 21 };
     const upd = () => {
       const per = (+amt.value || 0) / div[pl.querySelector('[name=period]:checked').value];
-      hint.textContent = per < min ? `PesoPlate starts at ${peso(min)} per meal.` : `That is ${peso(per)} per meal for everyone eating.`;
+      hint.innerHTML = per < min ? `PesoPlate starts at ${peso(min)} per meal.` : `Equiv. to <b>${peso(per)}</b> per meal`;
       hint.style.color = per < min ? 'var(--red)' : '';
+      if (ppl && pLabel) { const n = +ppl.value || 1; pLabel.textContent = `Good for ${n}`; pSub.textContent = `${n} ${n === 1 ? 'person' : 'people'} sharing`; }
     };
-    pl.addEventListener('input', upd); upd();
+    let timer;
+    const apply = (wait = 350) => { clearTimeout(timer); timer = setTimeout(() => pl.requestSubmit ? pl.requestSubmit() : pl.submit(), wait); };
+    pl.addEventListener('input', e => { upd(); if (e.target.name === 'people') apply(600); });
+    pl.addEventListener('change', e => { if (e.target.name !== 'people') apply(); });
+    pl.querySelectorAll('[data-amt]').forEach(b => b.addEventListener('click', () => { amt.value = b.dataset.amt; upd(); apply(0); }));
+    upd();
   }
 
   // Recipe page: rescale amounts and costs live
