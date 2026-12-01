@@ -21,3 +21,4 @@
 - Re-running `003_recipes.sql` replaces the recipes it seeded.
 - `004_products.sql` loads branded SRPs from the DTI bulletin effective 11 May 2026. Update it when DTI issues a new bulletin.
 - `005_store_prices.sql` loads 277 food listings (SM Markets, Robinsons, Puregold, SM Mart) from the supplied catalog. They are not official SRPs and are not confirmed for Cebu.
+- Budget auto-adjust: if a recipe costs more than the meal budget, `recipe_cost()` in `src/recipes.php` trims it instead of hiding it. Order: protein (down to 50%), veggies (50%), rice (60%), then seasoning (75%). Floors are `TRIM_FLOOR`; ingredient types come from `ing_role()`. Pantry items are never trimmed. Recipes that still don't fit at the floors are left out. Turn it off in the planner with the "Shrink recipes to fit my budget" checkbox.

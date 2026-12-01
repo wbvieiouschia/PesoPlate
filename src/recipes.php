@@ -2,6 +2,12 @@
 const MIN_MEAL_BUDGET = 50;   // lowest budget PesoPlate supports, in pesos per meal
 const RICE_PER_PERSON = 10;   // PesoPlate estimate for a serving of rice
 
+// Budget auto-adjust: when a recipe costs more than the budget, ingredients are shrunk in this order,
+// each down to at most this share of the original amount (so "half the meat", never none).
+const TRIM_ORDER = ['protein', 'veg', 'rice', 'season'];
+const TRIM_FLOOR = ['protein' => 0.5, 'veg' => 0.5, 'rice' => 0.6, 'season' => 0.75];
+const TRIM_LABEL = ['protein' => 'protein', 'veg' => 'veggies', 'rice' => 'rice', 'season' => 'seasoning'];
+
 function pg_list(?string $s): array { $s = trim($s ?? '', '{}'); return $s === '' ? [] : explode(',', str_replace('"', '', $s)); }
 function peso(float $n): string { return '₱' . number_format(round($n)); }
 
@@ -25,8 +31,8 @@ function load_recipe(int $id): ?array {
     return $r;
 }
 
-function ing_line(array $i, float $factor): string {
-    $q = (float)$i['quantity'] * $factor;
+function ing_line(array $i, float $factor, float $scale = 1.0): string {
+    $q = (float)$i['quantity'] * $factor * $scale;
     return $i['quantity'] > 0 ? trim(fmt_qty($q) . ' ' . $i['unit'] . ' ' . $i['name']) : $i['name'] . ' (to taste)';
 }
 
@@ -77,17 +83,67 @@ function in_pantry(array $ing, ?array $pidx): bool {
     return false;
 }
 
+// What kind of ingredient this is, which decides how much it can be trimmed to fit a budget.
+// protein: meat, fish, egg, tofu, legumes. season: aromatics, oil, sauces. veg: everything else. water is free.
+function ing_role(string $name): string {
+    $n = mb_strtolower(trim($name));
+    if ($n === 'water') return 'water';
+    if (preg_match('/salt|pepper|oil|sauce|vinegar|miso|sugar|onion|garlic|ginger|tomato|calamansi|bay leaf|patis|bagoong|paste|spice|seasoning|broth cube/', $n)) return 'season';
+    if (preg_match('/sprout|togue/', $n)) return 'veg';
+    if (preg_match('/\b(eggs?|chicken|manok|pork|baboy|liempo|beef|baka|fish|isda|tilapia|bangus|galunggong|tuyo|dilis|sardines?|tinapa|shrimp|hipon|squid|pusit|crab|tofu|tokwa|chicharon|hotdog|longganisa|tocino|ham|spam|corned|meat|mung|monggo|munggo|lentils?|chickpeas?|garbanzo|beans?)\b/', $n)) return 'protein';
+    return 'veg';
+}
+
 // Cost of one recipe for N people: full price, what you still pay, what the pantry covers, what to buy.
-function recipe_cost(array $r, int $people, ?array $pidx): array {
+// With $budget (pesos you may spend out of pocket), a recipe that costs more is trimmed automatically:
+// protein first (down to half), then veggies, then rice, then seasoning. Pantry items are never trimmed.
+function recipe_cost(array $r, int $people, ?array $pidx, ?float $budget = null): array {
     $f = $people / max(1, (int)$r['base_servings']);
-    $raw = 0.0; $saved = 0.0; $need = [];
-    foreach ($r['ingredients'] as $i) {
-        $c = (float)$i['est_cost'] * $f; $raw += $c;
-        if (in_pantry($i, $pidx)) $saved += $c; else $need[] = $i;
+    $lines = [];
+    foreach (array_values($r['ingredients']) as $k => $i) {
+        $lines[$k] = ['i' => $i, 'cost' => (float)$i['est_cost'] * $f, 'have' => in_pantry($i, $pidx), 'role' => ing_role($i['name']), 'scale' => 1.0];
     }
-    $rice = RICE_PER_PERSON * $people; $raw += $rice;
-    if ($pidx && $pidx['rice']) $saved += $rice;
-    return ['raw' => $raw, 'cost' => $raw - $saved, 'saved' => $saved, 'need' => $need, 'factor' => $f];
+    $rice = RICE_PER_PERSON * $people; $riceHave = (bool)($pidx && $pidx['rice']); $riceScale = 1.0;
+
+    $buy = function () use (&$lines, &$riceScale, $rice, $riceHave): float {
+        $t = $riceHave ? 0.0 : $rice * $riceScale;
+        foreach ($lines as $l) if (!$l['have']) $t += $l['cost'] * $l['scale'];
+        return $t;
+    };
+    $orig = $buy(); $cuts = [];
+
+    if ($budget !== null && $orig > $budget + 0.005) {
+        foreach (TRIM_ORDER as $role) {
+            $need = $buy() - $budget;
+            if ($need <= 0.005) break;
+            $layer = ($role === 'rice' && !$riceHave) ? $rice : 0.0;
+            foreach ($lines as $l) if (!$l['have'] && $l['role'] === $role) $layer += $l['cost'];
+            if ($layer <= 0) continue;
+            $s = 1 - min($need, $layer * (1 - TRIM_FLOOR[$role])) / $layer;
+            if ($s >= 0.999) continue;
+            foreach ($lines as &$l) if (!$l['have'] && $l['role'] === $role) $l['scale'] = $s;
+            unset($l);
+            if ($role === 'rice' && !$riceHave) $riceScale = $s;
+            $cuts[$role] = (int)round((1 - $s) * 100);
+        }
+    }
+
+    $raw = $rice * $riceScale; $saved = $riceHave ? $rice * $riceScale : 0.0; $need = []; $scales = [];
+    foreach ($lines as $k => $l) {
+        $c = $l['cost'] * $l['scale']; $raw += $c; $scales[$k] = $l['scale'];
+        if ($l['have']) $saved += $c; else $need[] = $l['i'] + ['scale' => $l['scale']];
+    }
+    $cost = $raw - $saved;
+    return ['raw' => $raw, 'cost' => $cost, 'saved' => $saved, 'need' => $need, 'factor' => $f,
+            'orig' => $orig, 'trimmed' => (bool)$cuts, 'cuts' => $cuts, 'scales' => $scales, 'rice_scale' => $riceScale,
+            'fits' => $budget === null || $cost <= $budget + 0.01];
+}
+
+// "protein -50%, veggies -20%" for a recipe that was trimmed.
+function cuts_text(array $cuts): string {
+    $out = [];
+    foreach ($cuts as $role => $pct) $out[] = TRIM_LABEL[$role] . ' −' . $pct . '%';
+    return implode(', ', $out);
 }
 
 // Picks recipes for every meal slot, avoiding repeats close together. Deterministic for a given seed.
@@ -112,14 +168,16 @@ function build_plan(array $cands, int $days, int $seed): array {
 // Sums the ingredients still to buy across [recipe, people] pairs. Keyed by ingredient id.
 function collect_needs(array $picks, ?array $pidx): array {
     $items = [];
-    foreach ($picks as [$r, $people]) {
-        $c = recipe_cost($r, $people, $pidx);
+    foreach ($picks as $p) {
+        [$r, $people] = $p; $budget = $p[2] ?? null;     // optional third value: meal budget to trim to
+        $c = recipe_cost($r, $people, $pidx, $budget);
         foreach ($c['need'] as $i) {
-            $q = round((float)$i['quantity'] * $c['factor'], 3);
+            $m = $c['factor'] * ($i['scale'] ?? 1.0);
+            $q = round((float)$i['quantity'] * $m, 3);
             if ($q <= 0 || strtolower(trim($i['name'])) === 'water') continue;   // "to taste" items and tap water aren't listed
             $k = (int)$i['ingredient_id'];
             $items[$k] ??= ['name' => $i['name'], 'unit' => $i['unit'], 'qty' => 0.0, 'cost' => 0.0];
-            $items[$k]['qty'] += $q; $items[$k]['cost'] += (float)$i['est_cost'] * $c['factor'];
+            $items[$k]['qty'] += $q; $items[$k]['cost'] += (float)$i['est_cost'] * $m;
         }
     }
     return $items;

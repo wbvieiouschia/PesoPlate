@@ -30,6 +30,8 @@ $pidx = load_pantry_index($user['id']);
 $usePantry = $searched ? isset($_GET['pantry']) : $pidx['count'] > 0;
 $pantryIdx = $usePantry ? $pidx : null;
 $mealBudget = per_meal($amount, $period);
+$adjust = $searched ? isset($_GET['adjust']) : true;      // trim recipes to fit the budget instead of hiding them
+$budgetArg = $adjust ? round($mealBudget, 2) : null;
 $error = $mealBudget < MIN_MEAL_BUDGET ? 'PesoPlate starts at ' . peso(MIN_MEAL_BUDGET) . ' per meal, which is ' . peso(MIN_MEAL_BUDGET * 3) . ' a day or ' . peso(MIN_MEAL_BUDGET * 21) . ' a week.' : '';
 
 // Settings that every link on this page carries along.
@@ -37,7 +39,12 @@ $base = ['search' => 1, 'mode' => $mode, 'period' => $period, 'amount' => (int)r
 if ($diet !== '') $base['diet'] = $diet;
 if ($gearSel !== '') $base['gear'] = $gearSel;
 if ($usePantry) $base['pantry'] = 1;
+if ($adjust) $base['adjust'] = 1;
 function purl(array $base, array $extra = []): string { return '/planner.php?' . http_build_query(array_merge($base, $extra)); }
+// Recipe page link that carries the budget, so the recipe opens already scaled to it.
+function rurl(int $id, int $people, ?float $budget, bool $pantry): string {
+    return '/recipe.php?' . http_build_query(array_filter(['id' => $id, 'people' => $people, 'budget' => $budget, 'pantry' => $pantry ? 1 : null], fn($v) => $v !== null));
+}
 
 // ---------- Add to grocery list / log a cooked meal ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -45,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = $_POST['action'] ?? '';
     $pp = max(1, min(12, (int)($_POST['people'] ?? 2)));
     $pi = !empty($_POST['pantry']) ? load_pantry_index($user['id']) : null;
+    $pb = (isset($_POST['budget']) && $_POST['budget'] !== '') ? max(0.0, (float)$_POST['budget']) : null;   // meal budget to trim to
     $back = (string)($_POST['back'] ?? '/planner.php');
     if (!str_starts_with($back, '/planner.php')) $back = '/planner.php';
     $back = preg_replace('/([?&])(added|made)=\d+&?/', '$1', $back);
@@ -53,16 +61,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // "I Made This": log the meal under Recipes, at what it cost out of pocket.
     $rid = (int)($_POST['recipe_id'] ?? 0);
     if ($act === 'made_recipe' && isset($all[$rid])) {
-        $r = $all[$rid]; $c = recipe_cost($r, $pp, $pi);
+        $r = $all[$rid]; $c = recipe_cost($r, $pp, $pi, $pb);
         db()->prepare('INSERT INTO cooked_recipes (user_id, recipe_id, title, emoji, actual_cost, servings, source_name, source_url, notes) VALUES (?,?,?,?,?,?,?,?,?)')
             ->execute([$user['id'], $rid, $r['title'], recipe_emoji($r['title']), round($c['cost'], 2), $pp, $r['source_name'], $r['source_url'], '']);
         redirect($glue('made=' . $rid));
     }
 
     $picks = [];
-    if ($act === 'add_recipe' && isset($all[$rid])) $picks[] = [$all[$rid], $pp];
+    if ($act === 'add_recipe' && isset($all[$rid])) $picks[] = [$all[$rid], $pp, $pb];
     // A recipe cooked twice in a plan must be bought twice.
-    if ($act === 'add_plan') { $picks = []; foreach (array_map('intval', explode(',', $_POST['pl'] ?? '')) as $pid) if (isset($all[$pid])) $picks[] = [$all[$pid], $pp]; }
+    if ($act === 'add_plan') { $picks = []; foreach (array_map('intval', explode(',', $_POST['pl'] ?? '')) as $pid) if (isset($all[$pid])) $picks[] = [$all[$pid], $pp, $pb]; }
     $n = add_to_grocery($user['id'], collect_needs($picks, $pi));
     redirect($glue('added=' . $n));
 }
@@ -81,11 +89,12 @@ if (!$error) {
         $req = pg_list($r['equipment']);
         if ($gearSel === 'mine' && array_diff($req, $myGear)) continue;
         if ($gearSel !== '' && $gearSel !== 'mine' && !in_array($gearSel, $req, true)) continue;
-        $c = recipe_cost($r, $people, $pantryIdx);
-        if ($c['cost'] > $mealBudget) continue;
+        $c = recipe_cost($r, $people, $pantryIdx, $budgetArg);
+        if ($c['cost'] > $mealBudget + 0.01) continue;     // too dear even after trimming (or trimming is off)
         $r['c'] = $c; $r['tags'] = $tags; $results[] = $r;
     }
-    usort($results, fn($a, $b) => $a['c']['cost'] <=> $b['c']['cost']);
+    // Recipes that fit as written come first; trimmed ones follow, the least-trimmed first.
+    usort($results, fn($a, $b) => [$a['c']['trimmed'], $a['c']['orig']] <=> [$b['c']['trimmed'], $b['c']['orig']]);
 }
 
 // ---------- Meal plan ----------
@@ -163,6 +172,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
     <?php else: ?>
       <p class="pl-tip">Tip: <a href="/pantry.php">add what you already have</a> and PesoPlate will take it off the price.</p>
     <?php endif; ?>
+    <label class="pl-check"><input type="checkbox" name="adjust" <?= $adjust ? 'checked' : '' ?>><i><?= icon('check', 14) ?></i> Shrink recipes to fit my budget</label>
     <div class="pl-pills pl-days plan-only" role="radiogroup" aria-label="Plan length">
       <?php foreach ([1 => '1 day', 3 => '3 days', 7 => '7 days'] as $d => $t): ?>
         <label><input type="radio" name="days" value="<?= $d ?>" <?= $days === $d ? 'checked' : '' ?>><span><?= $t ?></span></label>
@@ -194,12 +204,12 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
 <?php endif; ?>
 
 <?php if (!$error && $mode === 'recipes'): ?>
-<p class="pl-count"><b><?= count($results) ?> recipe<?= count($results) === 1 ? '' : 's' ?></b> within <?= peso($mealBudget) ?> per meal · rice (about <?= peso(RICE_PER_PERSON) ?> a person) included<?= $usePantry ? ' · pantry items taken off the price' : '' ?></p>
+<p class="pl-count"><b><?= count($results) ?> recipe<?= count($results) === 1 ? '' : 's' ?></b> within <?= peso($mealBudget) ?> per meal · rice (about <?= peso(RICE_PER_PERSON) ?> a person) included<?= $usePantry ? ' · pantry items taken off the price' : '' ?><?php $nt = count(array_filter($results, fn($x) => $x['c']['trimmed'])); if ($nt): ?> · <?= $nt ?> scaled down to fit<?php endif; ?></p>
 <div class="pl-grid">
 <?php foreach ($results as $r): $c = $r['c'];
     $al = array_map('recipe_pretty', pg_list($r['allergens']));
-    $nb = count(collect_needs([[$r, $people]], $pantryIdx));
-    $pf = ['csrf' => csrf_token(), 'recipe_id' => $r['id'], 'people' => $people, 'pantry' => $usePantry ? 1 : 0, 'back' => $backUrl];
+    $nb = count(collect_needs([[$r, $people, $budgetArg]], $pantryIdx));
+    $pf = ['csrf' => csrf_token(), 'recipe_id' => $r['id'], 'people' => $people, 'pantry' => $usePantry ? 1 : 0, 'budget' => $budgetArg ?? '', 'back' => $backUrl];
 ?>
   <article class="card pl-card">
     <div class="pl-head g<?= (int)$r['id'] % 6 ?>">
@@ -207,7 +217,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
         <span class="pl-emoji" aria-hidden="true"><?= recipe_emoji($r['title']) ?></span>
         <div class="pl-badges">
           <span class="pl-for">Good for <?= $people ?></span>
-          <span class="pl-within"><?= icon('check', 12) ?> Within <?= peso($mealBudget) ?> budget</span>
+          <span class="pl-within<?= $c['trimmed'] ? ' trimmed' : '' ?>"><?= icon('check', 12) ?> <?= $c['trimmed'] ? 'Scaled to ' . peso($mealBudget) : 'Within ' . peso($mealBudget) . ' budget' ?></span>
         </div>
       </div>
       <h3><?= h($r['title']) ?></h3>
@@ -215,9 +225,10 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
     </div>
     <div class="pl-body">
       <div class="pl-cost">
-        <div><small>Est. out-of-pocket</small><b><?= peso($c['cost']) ?><?php if ($c['saved'] > 0): ?> <s><?= peso($c['raw']) ?></s><?php endif; ?></b></div>
+        <div><small>Est. out-of-pocket</small><b><?= peso($c['cost']) ?><?php if ($c['trimmed']): ?> <s><?= peso($c['orig']) ?></s><?php elseif ($c['saved'] > 0): ?> <s><?= peso($c['raw']) ?></s><?php endif; ?></b></div>
         <div class="pl-cost-r"><b><?= peso($c['cost'] / $people) ?> / serving</b><?php if ($c['saved'] > 0): ?><span>-<?= peso($c['saved']) ?> from pantry!</span><?php endif; ?></div>
       </div>
+      <?php if ($c['trimmed']): ?><p class="pl-trim"><b>Scaled down to fit:</b> <?= h(cuts_text($c['cuts'])) ?></p><?php endif; ?>
       <div class="pl-tags">
         <span class="pl-tag time"><?= icon('clock', 14) ?> <?= (int)$r['cook_time_min'] ?>m</span>
         <?php foreach (pg_list($r['equipment']) as $g): ?><span class="pl-tag"><?= h(recipe_pretty($g)) ?></span><?php endforeach; ?>
@@ -226,7 +237,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       <p class="pl-source">Source: <?= h($r['source_name']) ?>
         <?php if (preg_match('#^https?://#i', (string)$r['source_url'])): ?><a href="<?= h($r['source_url']) ?>" target="_blank" rel="noopener">Original <?= icon('external', 13) ?></a><?php endif; ?></p>
       <div class="pl-actions">
-        <a class="pl-btn" href="/recipe.php?id=<?= $r['id'] ?>&amp;people=<?= $people ?>">SRP &amp; Steps</a>
+        <a class="pl-btn" href="<?= h(rurl((int)$r['id'], $people, $budgetArg, $usePantry)) ?>">SRP &amp; Steps</a>
         <form method="post"><input type="hidden" name="action" value="made_recipe"><?php foreach ($pf as $k => $v): ?><input type="hidden" name="<?= $k ?>" value="<?= h((string)$v) ?>"><?php endforeach; ?>
           <button class="pl-btn made"><?= icon('chef', 16) ?> I Made This</button></form>
         <form method="post"><input type="hidden" name="action" value="add_recipe"><?php foreach ($pf as $k => $v): ?><input type="hidden" name="<?= $k ?>" value="<?= h((string)$v) ?>"><?php endforeach; ?>
@@ -259,6 +270,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       <input type="hidden" name="pl" value="<?= h(implode(',', $planIds)) ?>">
       <input type="hidden" name="people" value="<?= $people ?>">
       <input type="hidden" name="pantry" value="<?= $usePantry ? 1 : 0 ?>">
+      <input type="hidden" name="budget" value="<?= h((string)($budgetArg ?? '')) ?>">
       <input type="hidden" name="back" value="<?= h(purl($base, ['pl' => implode(',', $planIds)])) ?>">
       <button class="btn small"><?= icon('grocery', 16) ?> Add plan to grocery list</button>
     </form>
@@ -271,7 +283,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       <?php foreach ($slots as $s): $r = $s['r']; ?>
         <div class="slot">
           <span class="slot-name"><?= $s['slot'] ?></span>
-          <a class="slot-main" href="/recipe.php?id=<?= $r['id'] ?>&people=<?= $people ?>"><b><?= recipe_emoji($r['title']) ?> <?= h($r['title']) ?></b><small><?= (int)$r['cook_time_min'] ?> min</small></a>
+          <a class="slot-main" href="<?= h(rurl((int)$r['id'], $people, $budgetArg, $usePantry)) ?>"><b><?= recipe_emoji($r['title']) ?> <?= h($r['title']) ?></b><small><?= (int)$r['cook_time_min'] ?> min<?php if ($r['c']['trimmed']): ?> · scaled to fit<?php endif; ?></small></a>
           <span class="slot-cost"><?= peso($r['c']['cost']) ?></span>
           <?php if ($s['swap']): ?><a class="swap" href="<?= h($s['swap']) ?>" aria-label="Swap <?= h($s['slot']) ?> on day <?= $di + 1 ?>"><?= icon('swap', 16) ?> Swap</a><?php endif; ?>
         </div>

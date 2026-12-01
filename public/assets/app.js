@@ -119,23 +119,11 @@
     upd();
   }
 
-  // Recipe page: rescale amounts and costs live
-  const rec = document.querySelector('[data-recipe]');
-  if (rec) {
-    const base = +rec.dataset.base, rice = +rec.dataset.rice, input = rec.querySelector('[data-stepper] input');
-    const upd = () => {
-      const n = Math.max(1, +input.value || 1), f = n / base;
-      let total = 0;
-      rec.querySelectorAll('.ings li').forEach(li => {
-        const q = +li.dataset.qty, c = +li.dataset.cost; total += c * f;
-        li.querySelector('.t').textContent = q > 0 ? [fmt(q * f), li.dataset.unit, li.dataset.name].filter(Boolean).join(' ') : li.dataset.name + ' (to taste)';
-        li.querySelector('.c').textContent = c > 0 ? peso(c * f) : '';
-      });
-      rec.querySelector('[data-total]').textContent = peso(total);
-      rec.querySelector('[data-withrice]').textContent = peso(total + rice * n);
-      rec.querySelector('[data-each]').textContent = peso((total + rice * n) / n);
-    };
-    input.addEventListener('input', upd);
+  // Recipe page: people and budget are applied on the server (so the budget trimming is always in step with the planner)
+  const rf = document.querySelector('[data-recipe-form]');
+  if (rf) {
+    let t;
+    rf.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => rf.requestSubmit ? rf.requestSubmit() : rf.submit(), 600); });
   }
 })();
 
