@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <h1>Dahil hindi lahat ng masarap, dapat mahal.</h1>
       <p>Tell us your budget. We'll show real recipes that fit it, with the cost of every ingredient and every serving.</p>
       <div class="ticker" aria-hidden="true">
-        <span data-peso="150">₱0</span><small>a day for a student in a dorm</small>
+        <span data-peso="150">₱150</span><small>a day for a student in a dorm</small>
       </div>
     </div>
   </aside>

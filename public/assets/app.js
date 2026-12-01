@@ -2,17 +2,10 @@
   const peso = n => '₱' + Math.round(n).toLocaleString('en-PH');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Count-up for peso figures (landing + dashboard)
+  // Peso figures are shown as-is (no count-up animation).
   document.querySelectorAll('[data-peso]').forEach(el => {
     const end = parseFloat(el.dataset.peso);
-    if (reduce || isNaN(end)) { el.textContent = peso(end); return; }
-    const t0 = performance.now(), dur = 900;
-    const tick = t => {
-      const p = Math.min((t - t0) / dur, 1);
-      el.textContent = peso(end * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    if (!isNaN(end)) el.textContent = peso(end);
   });
 
   // Show/hide password
