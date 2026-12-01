@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Ginisang Togue with Carrot">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b7a4f"/><stop offset="1" stop-color="#075a3b"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<circle cx="400" cy="185" r="140" fill="#f4f8d6" stroke="#e07a0a" stroke-width="14"/>
+<text x="400" y="215" text-anchor="middle" font-size="84" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">🌱 🥕 🍚</text>
+<text x="400" y="395" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" font-family="Figtree,Segoe UI,Arial,sans-serif">Ginisang Togue with Carrot</text>
+</svg>

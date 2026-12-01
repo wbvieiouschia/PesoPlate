@@ -22,9 +22,11 @@ function fmt_qty(float $q): string {
 // Pesos per meal for a budget given per meal, per day (3 meals) or per week (21 meals).
 function per_meal(float $amount, string $period): float { return $amount / ['meal' => 1, 'day' => 3, 'week' => 21][$period]; }
 
-function load_recipe(int $id): ?array {
+function load_recipe(int $id, ?string $viewer = null): ?array {
     $s = db()->prepare('SELECT * FROM recipes WHERE id = ?'); $s->execute([$id]);
     $r = $s->fetch(); if (!$r) return null;
+    // Recipes people created themselves are private unless they chose to share them.
+    if (!empty($r['owner_id']) && empty($r['is_shared']) && $r['owner_id'] !== $viewer) return null;
     $i = db()->prepare('SELECT ri.*, i.name AS name FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? ORDER BY ri.id'); $i->execute([$id]);
     $r['ingredients'] = $i->fetchAll(); $r['steps'] = json_decode($r['steps'], true) ?: [];
     $r['total'] = array_sum(array_column($r['ingredients'], 'est_cost'));
@@ -40,9 +42,17 @@ function ing_line(array $i, float $factor, float $scale = 1.0): string {
 const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
 
 // Every recipe with its ingredient rows, in two queries.
-function load_all_recipes(): array {
+// Premade recipes, shared community recipes, and the viewer's own.
+function load_all_recipes(?string $viewer = null): array {
     $by = [];
-    foreach (db()->query('SELECT * FROM recipes ORDER BY id')->fetchAll() as $r) { $r['ingredients'] = []; $by[(int)$r['id']] = $r; }
+    try {
+        $q = db()->prepare('SELECT * FROM recipes WHERE owner_id IS NULL OR is_shared OR owner_id = ? ORDER BY id');
+        $q->execute([$viewer]);
+        $rows = $q->fetchAll();
+    } catch (Throwable $e) {   // 009_user_recipes.sql not run yet: only premade recipes exist
+        $rows = db()->query('SELECT * FROM recipes ORDER BY id')->fetchAll();
+    }
+    foreach ($rows as $r) { $r['ingredients'] = []; $by[(int)$r['id']] = $r; }
     foreach (db()->query('SELECT ri.*, i.name FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id ORDER BY ri.id')->fetchAll() as $row) {
         if (isset($by[(int)$row['recipe_id']])) $by[(int)$row['recipe_id']]['ingredients'][] = $row;
     }
@@ -150,7 +160,7 @@ function cuts_text(array $cuts): string {
 function build_plan(array $cands, int $days, int $seed): array {
     if (!$cands) return [];
     mt_srand($seed);
-    $quick = array_values(array_filter($cands, fn($r) => (int)$r['cook_time_min'] <= 25));
+    $quick = array_values(array_filter($cands, fn($r) => $r['cook_time_min'] !== null && (int)$r['cook_time_min'] <= 25));
     $out = [];
     for ($i = 0; $i < $days * 3; $i++) {
         $pool = ($i % 3 === 0 && $quick) ? $quick : $cands;
@@ -225,3 +235,15 @@ function recipe_img(array $r): ?string {
 }
 
 function recipe_pretty(string $s): string { return ucwords(str_replace('_', ' ', trim($s))); }
+
+
+// Ingredients a person can pick from when writing a recipe: every ingredient that has a price, with the middle of its SRP range.
+function recipe_picker_catalog(): array {
+    $rows = db()->query('SELECT DISTINCT ON (i.id) i.id, i.name, i.unit, p.srp_min, p.srp_max
+                         FROM ingredients i JOIN ingredient_prices p ON p.ingredient_id = i.id
+                         ORDER BY i.id, p.updated_at DESC, p.id DESC')->fetchAll();
+    $out = [];
+    foreach ($rows as $r) $out[] = ['id' => (int)$r['id'], 'name' => $r['name'], 'unit' => (string)$r['unit'], 'price' => round(((float)$r['srp_min'] + (float)$r['srp_max']) / 2, 2)];
+    usort($out, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    return $out;
+}

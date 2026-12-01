@@ -156,17 +156,6 @@
 (() => {
   // ---------- Feed ----------
   const feed = document.getElementById('feed-posts');
-  // Share-a-meal page: photo preview
-  const pin = document.getElementById('photo-input');
-  if (pin) {
-    const prev = document.querySelector('.photo-preview'), lbl = document.querySelector('[data-photo-label]');
-    pin.addEventListener('change', () => {
-      const f = pin.files[0];
-      if (!f) { prev.hidden = true; return; }
-      if (prev.src.startsWith('blob:')) URL.revokeObjectURL(prev.src);
-      prev.src = URL.createObjectURL(f); prev.hidden = false; lbl.textContent = f.name;
-    });
-  }
   if (feed) {
     const setOn = (btn, on) => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); };
     const count = (post, key, n) => { const el = post.querySelector(`[data-count=${key}]`); if (el) el.textContent = n; };
@@ -256,4 +245,68 @@
     } catch (err) { f.submit(); }
   });
   root.addEventListener('change', e => { if (e.target.matches('[data-autosubmit]')) e.target.form.requestSubmit(); });
+})();
+
+// ---------- Create page: Post / Recipe tabs, photo picker, ingredient rows ----------
+(() => {
+  const root = document.querySelector('[data-np]'); if (!root) return;
+  const peso = n => '₱' + (Math.round(n * 100) / 100).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+
+  // Tabs switch in place; the links still work as normal pages without JavaScript.
+  const tabs = [...root.querySelectorAll('[data-tab]')], panels = [...root.querySelectorAll('[data-panel]')];
+  const show = name => {
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
+    panels.forEach(p => { p.hidden = p.dataset.panel !== name; });
+  };
+  tabs.forEach(t => t.addEventListener('click', e => {
+    e.preventDefault(); show(t.dataset.tab);
+    try { history.replaceState(null, '', t.getAttribute('href')); } catch (_) {}
+  }));
+
+  // Photo: stock pictures or your own upload
+  const post = root.querySelector('[data-panel=post]');
+  if (post) {
+    const input = post.querySelector('[data-preset-input]'), file = post.querySelector('#np-photo');
+    const img = post.querySelector('[data-preview-img]'), empty = post.querySelector('[data-preview-empty]'), box = post.querySelector('[data-preview]');
+    const presets = [...post.querySelectorAll('[data-preset]')];
+    let blob = null;
+    const paint = src => { img.hidden = !src; empty.hidden = !!src; box.classList.toggle('empty', !src); if (src) img.src = src; };
+    const pick = key => {
+      input.value = key || '';
+      presets.forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === key));
+      if (key) { file.value = ''; if (blob) { URL.revokeObjectURL(blob); blob = null; } paint('/assets/presets/' + key + '.svg'); }
+      else if (!blob) paint('');
+    };
+    presets.forEach(b => b.addEventListener('click', () => pick(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.preset)));
+    post.querySelector('[data-upload]').addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const f = file.files[0]; if (!f) { pick(input.value); return; }
+      if (blob) URL.revokeObjectURL(blob);
+      blob = URL.createObjectURL(f); input.value = '';
+      presets.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      paint(blob);
+    });
+  }
+
+  // Recipe: add / remove ingredient rows and show a running cost estimate
+  const rb = root.querySelector('[data-recipe-builder]');
+  if (rb) {
+    const list = rb.querySelector('[data-ing-list]'), tpl = rb.querySelector('[data-ing-template]'), out = rb.querySelector('[data-estimate]');
+    const serv = rb.querySelector('[data-servings]');
+    const update = () => {
+      const rows = [...list.children];
+      rows.forEach(r => { r.querySelector('[data-rm-ing]').hidden = rows.length < 2; });
+      let total = 0, n = 0;
+      rows.forEach(r => {
+        const o = r.querySelector('select').selectedOptions[0], q = parseFloat(r.querySelector('input').value);
+        if (o && o.dataset.price && q > 0) { total += parseFloat(o.dataset.price) * q; n++; }
+      });
+      const s = Math.max(1, parseInt(serv.value, 10) || 1);
+      out.textContent = n ? `Estimated cost ${peso(total)} · ${peso(total / s)} per serving` : '';
+    };
+    rb.querySelector('[data-add-ing]').addEventListener('click', () => { list.appendChild(tpl.content.cloneNode(true)); update(); list.lastElementChild.querySelector('select').focus(); });
+    list.addEventListener('click', e => { const b = e.target.closest('[data-rm-ing]'); if (b && list.children.length > 1) { b.closest('.np-ing').remove(); update(); } });
+    rb.addEventListener('input', update); rb.addEventListener('change', update);
+    update();
+  }
 })();

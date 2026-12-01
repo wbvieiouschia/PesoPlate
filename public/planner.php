@@ -19,7 +19,7 @@ if (!in_array($diet, ['', 'veg', 'nopork'], true)) $diet = '';
 $veg = $diet === 'veg'; $nopork = $diet === 'nopork';
 $seed = (int)($_GET['s'] ?? 1);
 $myGear = pg_list($p['equipment']);
-$all = load_all_recipes();
+$all = load_all_recipes($user['id']);
 $gearOpts = [];
 foreach ($all as $r0) foreach (pg_list($r0['equipment']) as $g) $gearOpts[$g] = recipe_pretty($g);
 asort($gearOpts);
@@ -85,7 +85,7 @@ if (!$error) {
         $tags = pg_list($r['dietary']);
         if ($veg && !in_array('vegetarian', $tags)) continue;
         if ($nopork && !in_array('no_pork', $tags)) continue;
-        if ($maxTime && $r['cook_time_min'] > $maxTime) continue;
+        if ($maxTime && $r['cook_time_min'] !== null && $r['cook_time_min'] > $maxTime) continue;
         $req = pg_list($r['equipment']);
         if ($gearSel === 'mine' && array_diff($req, $myGear)) continue;
         if ($gearSel !== '' && $gearSel !== 'mine' && !in_array($gearSel, $req, true)) continue;
@@ -231,7 +231,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       </div>
       <?php if ($c['trimmed']): ?><p class="pl-trim"><b>Scaled down to fit:</b> <?= h(cuts_text($c['cuts'])) ?></p><?php endif; ?>
       <div class="pl-tags">
-        <span class="pl-tag time"><?= icon('clock', 14) ?> <?= (int)$r['cook_time_min'] ?>m</span>
+        <?php if ($r['cook_time_min'] !== null): ?><span class="pl-tag time"><?= icon('clock', 14) ?> <?= (int)$r['cook_time_min'] ?>m</span><?php endif; ?>
         <?php foreach (pg_list($r['equipment']) as $g): ?><span class="pl-tag"><?= h(recipe_pretty($g)) ?></span><?php endforeach; ?>
         <?php if ($al): ?><span class="pl-tag warn">Allergen: <?= h(implode(', ', $al)) ?></span><?php endif; ?>
       </div>
@@ -285,7 +285,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       <?php foreach ($slots as $s): $r = $s['r']; ?>
         <div class="slot">
           <span class="slot-name"><?= $s['slot'] ?></span>
-          <a class="slot-main" href="<?= h(rurl((int)$r['id'], $people, $budgetArg, $usePantry)) ?>"><b><?= recipe_emoji($r['title']) ?> <?= h($r['title']) ?></b><small><?= (int)$r['cook_time_min'] ?> min<?php if ($r['c']['trimmed']): ?> · scaled to fit<?php endif; ?></small></a>
+          <a class="slot-main" href="<?= h(rurl((int)$r['id'], $people, $budgetArg, $usePantry)) ?>"><b><?= recipe_emoji($r['title']) ?> <?= h($r['title']) ?></b><small><?= $r['cook_time_min'] !== null ? (int)$r['cook_time_min'] . ' min' : 'Your recipe' ?><?php if ($r['c']['trimmed']): ?> · scaled to fit<?php endif; ?></small></a>
           <span class="slot-cost"><?= peso($r['c']['cost']) ?></span>
           <?php if ($s['swap']): ?><a class="swap" href="<?= h($s['swap']) ?>" aria-label="Swap <?= h($s['slot']) ?> on day <?= $di + 1 ?>"><?= icon('swap', 16) ?> Swap</a><?php endif; ?>
         </div>
