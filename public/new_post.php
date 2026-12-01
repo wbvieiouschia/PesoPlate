@@ -11,6 +11,20 @@ if (!$p || !$p['situation']) redirect('/onboarding.php');
 
 $error = null;
 
+// Posting from a cooked meal (Recipes tab): prefill the form and remember which meal it was.
+$cookedId = (int)($_POST['cooked_id'] ?? $_GET['cooked'] ?? 0);
+$pre = [];
+if ($cookedId) {
+    $c = db()->prepare('SELECT * FROM cooked_recipes WHERE id=? AND user_id=?');
+    $c->execute([$cookedId, $me]);
+    if ($c = $c->fetch()) {
+        $pre = [
+            'title' => $c['title'], 'caption' => $c['notes'] ?? '', 'cost_total' => $c['actual_cost'] ?? '0',
+            'servings' => $c['servings'], 'source_name' => $c['source_name'] ?? '', 'source_url' => $c['source_url'] ?? '',
+        ];
+    } else { $cookedId = 0; }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $title = trim($_POST['title'] ?? '');
@@ -32,6 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     mb_substr(trim($_POST['source_name'] ?? ''), 0, 100) ?: null,
                     preg_match('#^https?://#i', $src) ? mb_substr($src, 0, 500) : null,
                 ]);
+                if ($cookedId) {
+                    db()->prepare('UPDATE cooked_recipes SET posted = true WHERE id=? AND user_id=?')->execute([$cookedId, $me]);
+                }
                 redirect('/feed.php');
             }
         } catch (Throwable $e) {
@@ -42,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Keep what the person typed if the form comes back with an error.
-$v = fn(string $k, string $d = '') => h((string)($_POST[$k] ?? $d));
+$v = fn(string $k, string $d = '') => h((string)($_POST[$k] ?? $pre[$k] ?? $d));
 
 page_head('Share a meal', 'app');
 ?>
@@ -55,6 +72,7 @@ page_head('Share a meal', 'app');
 <section class="card">
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+    <?php if ($cookedId): ?><input type="hidden" name="cooked_id" value="<?= $cookedId ?>"><?php endif; ?>
     <label class="span">What did you cook? <input type="text" name="title" maxlength="120" required autofocus placeholder="e.g. Ginisang munggo with malunggay" value="<?= $v('title') ?>"></label>
     <label class="span">Caption <textarea name="caption" rows="3" maxlength="2000" placeholder="What made it good? Any tips?"><?= $v('caption') ?></textarea></label>
     <div class="span photo-pick">
@@ -69,7 +87,7 @@ page_head('Share a meal', 'app');
     <label>Recipe credit <input type="text" name="source_name" maxlength="100" placeholder="Where is the recipe from?" value="<?= $v('source_name') ?>"></label>
     <label>Credit link <input type="url" name="source_url" placeholder="https://" value="<?= $v('source_url') ?>"></label>
     <button class="btn span">Post</button>
-    <a class="btn ghost span" href="/feed.php" style="text-align:center;text-decoration:none">Cancel</a>
+    <a class="btn ghost span" href="<?= $cookedId ? '/cooked.php' : '/feed.php' ?>" style="text-align:center;text-decoration:none">Cancel</a>
   </form>
 </section>
 <?php page_foot(); ?>
