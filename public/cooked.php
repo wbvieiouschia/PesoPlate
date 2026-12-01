@@ -20,7 +20,6 @@ page_head('Cooked Recipes', 'app');
 ?>
 <header class="page-head">
   <h1>Cooked recipes</h1>
-  <p class="hint">Log what you cooked and what it really cost. It counts against your weekly budget.</p>
 </header>
 
 <section class="card">

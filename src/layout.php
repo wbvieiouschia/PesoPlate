@@ -108,7 +108,7 @@ function page_head(string $title, string $body = ''): void {
     <div class="subnav-in">
       <?php foreach (subnav_items() as $i => [$label, $href, $ic, $pages, $badge]): ?>
         <?php if ($i === 2): ?>
-          <div class="sn-mid"><a class="sn-add" href="/feed.php?compose=1" data-new-post aria-label="Create a post or recipe" title="Share a meal"><?= icon('plus', 26) ?></a></div>
+          <div class="sn-mid"><a class="sn-add" href="/new_post.php" <?= $cur === 'new_post.php' ? 'aria-current="page"' : '' ?> aria-label="Create a post or recipe" title="Share a meal"><?= icon('plus', 26) ?></a></div>
         <?php endif; ?>
         <a class="sn-item<?= $badge ? ' has-badge' : '' ?>" href="<?= $href ?>" <?= in_array($cur, $pages, true) ? 'aria-current="page"' : '' ?>>
           <?= icon($ic, 18) ?><span><?= $label ?></span>

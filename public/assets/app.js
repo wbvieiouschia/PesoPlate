@@ -161,25 +161,10 @@
 (() => {
   // ---------- Feed ----------
   const feed = document.getElementById('feed-posts');
-  const composer = document.getElementById('composer');
-  if (composer) {
-    document.querySelectorAll('[data-open-composer]').forEach(b => b.addEventListener('click', () => {
-      composer.showModal();
-      if (b.dataset.openComposer === 'photo') document.getElementById('photo-input').click();
-      else composer.querySelector('[name=title]').focus();
-    }));
-    // Header "+" button: open the dialog in place on the Feed page; on other pages it is a plain link to /feed.php?compose=1
-    const openComposer = () => { if (!composer.open) composer.showModal(); composer.querySelector('[name=title]').focus(); };
-    document.querySelectorAll('[data-new-post]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openComposer(); }));
-    const qs = new URLSearchParams(location.search);
-    if (qs.has('compose')) {
-      openComposer();
-      qs.delete('compose');
-      history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
-    }
-    composer.querySelector('[data-close-composer]').addEventListener('click', () => composer.close());
-    composer.addEventListener('click', e => { if (e.target === composer) composer.close(); });
-    const pin = document.getElementById('photo-input'), prev = composer.querySelector('.photo-preview'), lbl = composer.querySelector('[data-photo-label]');
+  // Share-a-meal page: photo preview
+  const pin = document.getElementById('photo-input');
+  if (pin) {
+    const prev = document.querySelector('.photo-preview'), lbl = document.querySelector('[data-photo-label]');
     pin.addEventListener('change', () => {
       const f = pin.files[0];
       if (!f) { prev.hidden = true; return; }

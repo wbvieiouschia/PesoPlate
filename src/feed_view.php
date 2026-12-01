@@ -1,4 +1,5 @@
 <?php
+const FORUMS = ['Dorm Cooking', 'Budget Hacks', 'General'];
 // Rendering helpers for the community feed (Facebook-style post cards).
 
 function time_ago(string $ts): string {

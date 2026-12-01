@@ -40,7 +40,7 @@ body.inside{margin:0}
 .topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:2rem;height:4.4rem;padding:0 clamp(1.2rem,4vw,3rem);background:var(--navy);color:#fff;box-shadow:0 8px 24px -12px rgba(15,27,51,.35)}
 .topbar .logo{flex-direction:row;gap:.65rem;flex:none}
 .topbar .logo-img{height:2.6rem;background:#fff;border-radius:.7rem;padding:.2rem;box-sizing:border-box}
-.topbar .logo-text{font-size:1rem;display:flex;flex-direction:column;gap:.15rem}
+.topbar .logo-text{font-size:1rem;display:flex;flex-direction:row;align-items:baseline;gap:.1rem}
 body.inside .topbar .logo-peso{color:#fff}
 .top-user{display:flex;align-items:center;gap:1rem;flex:none;margin-left:auto;padding-left:1.4rem;border-left:1px solid rgba(255,255,255,.14)}
 .who{display:flex;align-items:center;gap:.6rem;min-width:0;color:#C5CDE0;font-size:.85rem;max-width:12rem}
@@ -257,7 +257,7 @@ form.inline{display:inline;margin:0}
 
 .composer{padding:1rem 1.1rem 0}
 .composer-row{display:flex;align-items:center;gap:.8rem}
-.composer-input{flex:1;min-width:0;text-align:left;padding:.7rem 1rem;border:1px solid var(--line);border-radius:2rem;background:var(--wash);color:var(--muted);font:500 .98rem var(--body);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.composer-input{display:block;flex:1;min-width:0;text-align:left;padding:.7rem 1rem;border:1px solid var(--line);border-radius:2rem;background:var(--wash);color:var(--muted);font:500 .98rem var(--body);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .composer-input:hover{background:var(--yellow-soft);border-color:var(--yellow)}
 .composer-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.8rem;padding:.35rem 0;border-top:1px solid var(--line)}
 .composer-tools button,.composer-tools a{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.6rem .3rem;border:0;border-radius:.7rem;background:none;color:var(--navy);font:700 .88rem var(--body);text-decoration:none;cursor:pointer}
@@ -381,8 +381,8 @@ body.inside .seg label:has(input:checked) span{background:var(--navy);color:#fff
   .slot{grid-template-columns:4.4rem minmax(0,1fr) auto}
 }
 
-/* ---------- Sub-header bar: Feed | Planner | + | Recipes | Grocery (desktop) ---------- */
-.subnav{position:sticky;top:4.4rem;z-index:24;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+/* ---------- Bottom nav bar: Feed | Planner | + | Recipes | Grocery (desktop), fixed to the bottom ---------- */
+.subnav{position:fixed;left:0;right:0;bottom:0;z-index:24;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(15,27,51,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
 .subnav-in{max-width:56rem;margin:0 auto;padding:.4rem clamp(.5rem,2vw,1rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:.25rem}
 .sn-item{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem .5rem;border:1px solid transparent;border-radius:.85rem;color:#3B4763;font:700 .95rem var(--body);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .sn-item:hover{background:var(--wash);color:var(--navy)}
@@ -394,13 +394,14 @@ body.inside .seg label:has(input:checked) span{background:var(--navy);color:#fff
 .sn-add{display:grid;place-items:center;width:3.2rem;height:2.7rem;border-radius:.95rem;background:linear-gradient(135deg,var(--yellow),var(--yellow-d));color:var(--navy);box-shadow:0 6px 14px -4px rgba(224,163,10,.7);text-decoration:none;transition:transform .12s,box-shadow .15s,filter .15s}
 .sn-add:hover{filter:brightness(1.05);box-shadow:0 8px 18px -4px rgba(224,163,10,.8)}
 .sn-add:active{transform:scale(.95)}
+.sn-add[aria-current=page]{box-shadow:0 0 0 3px var(--yellow-soft),0 6px 14px -4px rgba(224,163,10,.7)}
 .sn-add .ic{stroke-width:2.6}
 @media (prefers-reduced-motion:reduce){.sn-item,.sn-add{transition:none}.sn-add:active{transform:none}}
 
-/* Desktop: the sticky stack is now top bar + sub-header, so anchors and sticky side panels sit lower */
+/* Desktop: only the top bar sticks to the top; the nav is fixed to the bottom, so leave room for it */
 @media (min-width:861px){
-  .feed-side{top:9rem}
-  .card.day,.fb-post{scroll-margin-top:9rem}
+  body.inside main{padding-bottom:6.5rem}
+  .card.day,.fb-post{scroll-margin-bottom:6rem}
 }
 @media (max-width:860px){.subnav{display:none}}
 
