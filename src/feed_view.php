@@ -22,7 +22,7 @@ function avatar_html(string $name, ?string $url = null, string $extra = ''): str
 }
 
 function safe_url(?string $u): ?string {
-    return ($u && preg_match('#^(https?://|/uploads/|/assets/presets/)#i', $u)) ? $u : null;
+    return ($u && preg_match('#^(https?://|/uploads/)#i', $u)) ? $u : null;
 }
 
 function feed_form(string $kind, int $postId, string $csrf, string $inner, string $extraHidden = '', string $cls = ''): string {

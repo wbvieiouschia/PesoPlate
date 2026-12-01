@@ -10,15 +10,6 @@ $me = $user['id'];
 $p = get_profile($me);
 if (!$p || !$p['situation']) redirect('/onboarding.php');
 
-// Stock meal pictures people can pick instead of uploading a photo (files live in assets/presets/).
-const PHOTO_PRESETS = [
-    'adobong-kangkong'  => ['Adobong Kangkong + Tokwa', 'Rice Cooker Adobong Kangkong and Crispy Tokwa'],
-    'ginisang-monggo'   => ['Ginisang Monggo & Malunggay', 'Ginisang Monggo & Malunggay'],
-    'tortang-talong'    => ['Tortang Talong', 'Tortang Talong with Rice'],
-    'sardines-sinangag' => ['Sardines Sinangag', 'Sardines Sinangag'],
-    'ginisang-togue'    => ['Ginisang Togue', 'Ginisang Togue with Carrot'],
-    'paksiw-isda'       => ['Paksiw na Isda', 'Paksiw na Isda'],
-];
 const RECIPE_GEAR  = ['rice_cooker' => 'Rice Cooker', 'stove' => 'Stove', 'oven' => 'Oven', 'microwave' => 'Microwave'];
 const RECIPE_DIETS = ['' => 'None', 'halal' => 'Halal', 'vegetarian' => 'Vegetarian', 'no_pork' => 'No pork', 'no_seafood' => 'No seafood'];
 
@@ -64,7 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($err) {
                     $errors['post'] = $err;
                 } else {
-                    if (!$photo && isset(PHOTO_PRESETS[$_POST['preset'] ?? ''])) $photo = '/assets/presets/' . $_POST['preset'] . '.svg';
                     $forum = in_array($_POST['forum'] ?? '', FORUMS, true) ? $_POST['forum'] : 'General';
                     $src = trim($_POST['source_url'] ?? '');
                     $s = db()->prepare('INSERT INTO community_posts (user_id, title, forum, caption, cost_total, servings, photo_url, swap_callout, source_name, source_url) VALUES (?,?,?,?,?,?,?,?,?,?)');
@@ -158,8 +148,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Keep what the person typed if a form comes back with an error.
 $v = fn(string $k, string $d = '') => h((string)($_POST[$k] ?? $pre[$k] ?? $d));
-$chosenPreset = $_SERVER['REQUEST_METHOD'] === 'POST' ? (string)($_POST['preset'] ?? '') : (array_key_first(PHOTO_PRESETS));
-if (!isset(PHOTO_PRESETS[$chosenPreset])) $chosenPreset = '';
+// Meals people can search for and tag: premade recipes, shared ones and their own (fills in headline, servings and cost).
+$tagMeals = [];
+try {
+    foreach (load_all_recipes($me) as $r) {
+        $tagMeals[] = ['t' => $r['title'], 's' => (int)$r['base_servings'], 'c' => round(array_sum(array_column($r['ingredients'], 'est_cost')), 2)];
+    }
+} catch (Throwable $e) { error_log('meal search failed: ' . $e->getMessage()); }
 
 // Ingredient rows to draw: what was submitted, or two empty rows.
 $rows = [];
@@ -194,7 +189,6 @@ page_head('Create', 'app np-page');
     <form method="post" enctype="multipart/form-data" class="np-panel np-post" data-panel="post" <?= $tab === 'post' ? '' : 'hidden' ?>>
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
       <input type="hidden" name="type" value="post">
-      <input type="hidden" name="preset" value="<?= h($chosenPreset) ?>" data-preset-input>
       <?php if ($cookedId): ?><input type="hidden" name="cooked_id" value="<?= $cookedId ?>"><?php endif; ?>
       <?php if ($errors['post']): ?><p class="alert" role="alert"><?= h($errors['post']) ?></p><?php endif; ?>
 
@@ -205,20 +199,26 @@ page_head('Create', 'app np-page');
         <textarea name="caption" rows="3" maxlength="2000" placeholder="What did you make, how much did you save, or where did you buy ingredients?"><?= $v('caption') ?></textarea>
       </label>
 
-      <div class="np-photo">
-        <div class="np-photo-head">
-          <b><?= icon('image', 20) ?> Attach Meal Photo</b>
-          <button type="button" class="np-upload" data-upload>Upload Photo</button>
-          <input type="file" name="photo" id="np-photo" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="np-find">
+        <label class="np-f" for="np-search">Find your meal</label>
+        <div class="np-search">
+          <?= icon('search', 18) ?>
+          <input type="search" id="np-search" placeholder="Search a recipe, e.g. adobo, monggo, tortang talong" autocomplete="off" data-meal-search data-meals="<?= h(json_encode($tagMeals, JSON_UNESCAPED_UNICODE)) ?>" role="combobox" aria-expanded="false" aria-controls="np-results">
         </div>
-        <div class="np-presets" role="group" aria-label="Or pick a picture">
-          <?php foreach (PHOTO_PRESETS as $key => [$label, $caption]): ?>
-            <button type="button" class="np-preset" data-preset="<?= h($key) ?>" aria-pressed="<?= $chosenPreset === $key ? 'true' : 'false' ?>"><?= icon('camera', 14) ?> <?= h($label) ?></button>
-          <?php endforeach; ?>
-        </div>
-        <div class="np-preview<?= $chosenPreset ? '' : ' empty' ?>" data-preview>
-          <img alt="Meal photo preview" data-preview-img <?= $chosenPreset ? 'src="/assets/presets/' . h($chosenPreset) . '.svg"' : 'hidden' ?>>
-          <span data-preview-empty <?= $chosenPreset ? 'hidden' : '' ?>>Pick a picture above or upload your own (JPG, PNG or WebP, up to 5 MB)</span>
+        <ul class="np-results" id="np-results" role="listbox" data-meal-results hidden></ul>
+      </div>
+
+      <div class="np-photo" data-photo>
+        <input type="file" name="photo" id="np-photo" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button" class="np-addphoto" data-upload>
+          <span class="np-cam"><?= icon('camera', 30) ?></span>
+          <b>Add Photo</b>
+          <small>JPG, PNG or WebP, up to 5 MB</small>
+        </button>
+        <div class="np-picked" data-picked hidden>
+          <img alt="Selected meal photo" data-preview-img>
+          <button type="button" class="np-remove" data-remove-photo aria-label="Remove photo"><?= icon('x', 16) ?></button>
+          <button type="button" class="np-change" data-upload>Change photo</button>
         </div>
       </div>
 

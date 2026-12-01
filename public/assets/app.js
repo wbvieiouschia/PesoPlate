@@ -263,29 +263,47 @@
     try { history.replaceState(null, '', t.getAttribute('href')); } catch (_) {}
   }));
 
-  // Photo: stock pictures or your own upload
+  // Photo: add, preview, change or remove
   const post = root.querySelector('[data-panel=post]');
   if (post) {
-    const input = post.querySelector('[data-preset-input]'), file = post.querySelector('#np-photo');
-    const img = post.querySelector('[data-preview-img]'), empty = post.querySelector('[data-preview-empty]'), box = post.querySelector('[data-preview]');
-    const presets = [...post.querySelectorAll('[data-preset]')];
+    const file = post.querySelector('#np-photo'), add = post.querySelector('.np-addphoto'), picked = post.querySelector('[data-picked]');
+    const img = post.querySelector('[data-preview-img]');
     let blob = null;
-    const paint = src => { img.hidden = !src; empty.hidden = !!src; box.classList.toggle('empty', !src); if (src) img.src = src; };
-    const pick = key => {
-      input.value = key || '';
-      presets.forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === key));
-      if (key) { file.value = ''; if (blob) { URL.revokeObjectURL(blob); blob = null; } paint('/assets/presets/' + key + '.svg'); }
-      else if (!blob) paint('');
-    };
-    presets.forEach(b => b.addEventListener('click', () => pick(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.preset)));
-    post.querySelector('[data-upload]').addEventListener('click', () => file.click());
+    const clear = () => { file.value = ''; if (blob) { URL.revokeObjectURL(blob); blob = null; } picked.hidden = true; add.hidden = false; };
+    post.querySelectorAll('[data-upload]').forEach(b => b.addEventListener('click', () => file.click()));
     file.addEventListener('change', () => {
-      const f = file.files[0]; if (!f) { pick(input.value); return; }
+      const f = file.files[0]; if (!f) { clear(); return; }
       if (blob) URL.revokeObjectURL(blob);
-      blob = URL.createObjectURL(f); input.value = '';
-      presets.forEach(b => b.setAttribute('aria-pressed', 'false'));
-      paint(blob);
+      blob = URL.createObjectURL(f); img.src = blob; picked.hidden = false; add.hidden = true;
     });
+    post.querySelector('[data-remove-photo]').addEventListener('click', clear);
+
+    // Meal search: type to find a recipe, tap it to fill in headline, servings and cost
+    const q = post.querySelector('[data-meal-search]'), list = post.querySelector('[data-meal-results]');
+    let meals = []; try { meals = JSON.parse(q.dataset.meals || '[]'); } catch (_) {}
+    const close = () => { list.hidden = true; q.setAttribute('aria-expanded', 'false'); };
+    const render = () => {
+      const t = q.value.trim().toLowerCase();
+      const hits = meals.filter(m => !t || m.t.toLowerCase().includes(t)).slice(0, 6);
+      list.innerHTML = '';
+      if (!hits.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'No recipe found. Just type your own headline below.'; list.appendChild(li); }
+      hits.forEach(m => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'option');
+        b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = m.t;
+        b.lastChild.textContent = `${peso(m.c)} · ${m.s} serving${m.s === 1 ? '' : 's'}`;
+        b.addEventListener('click', () => {
+          const set = (n, v) => { const el = post.querySelector(`[name=${n}]`); if (el) el.value = v; };
+          set('title', m.t); set('servings', m.s); set('cost_total', m.c);
+          q.value = m.t; close();
+        });
+        li.appendChild(b); list.appendChild(li);
+      });
+      list.hidden = false; q.setAttribute('aria-expanded', 'true');
+    };
+    q.addEventListener('input', render); q.addEventListener('focus', render);
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter') e.preventDefault(); });
+    document.addEventListener('click', e => { if (!e.target.closest('.np-find')) close(); });
   }
 
   // Recipe: add / remove ingredient rows and show a running cost estimate

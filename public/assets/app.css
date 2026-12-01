@@ -696,22 +696,31 @@ body.inside .np textarea{min-height:0}
 body.inside .np-post button:focus-visible{outline:3px solid var(--np-orange);outline-offset:2px}
 body.inside .np-recipe button:focus-visible{outline:3px solid var(--np-green);outline-offset:2px}
 
-/* photo picker */
-.np-photo{background:var(--np-sand);border:1px solid var(--np-sand-line);border-radius:1rem;padding:.9rem}
-.np-photo-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-.np-photo-head b{display:flex;align-items:center;gap:.45rem;color:#065F46;font-size:.95rem}
-.np-upload{padding:.5rem 1rem;border:1px solid var(--np-line);border-radius:.7rem;background:#fff;color:#111827;font:700 .88rem var(--body);cursor:pointer}
-.np-upload:hover{border-color:var(--np-orange);color:var(--np-orange-d)}
-.np-presets{max-width:100%;display:flex;gap:.45rem;overflow-x:auto;padding:.7rem 0 .55rem;scrollbar-width:thin}
-.np-preset{flex:none;display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;border:1px solid var(--np-line);border-radius:.6rem;background:#fff;color:#374151;font:600 .84rem var(--body);cursor:pointer;white-space:nowrap}
-.np-preset:hover{border-color:var(--np-green)}
-.np-preset[aria-pressed=true]{background:var(--np-green);border-color:var(--np-green);color:#fff}
-.np-preview{border-radius:.9rem;overflow:hidden;background:var(--np-green);aspect-ratio:16/9;display:grid;place-items:center}
-.np-preview{position:relative;width:100%}
-.np-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.np-preview img[hidden],.np-preview span[hidden]{display:none}
-.np-preview.empty{background:#fff;border:2px dashed var(--np-line)}
-.np-preview span{padding:1rem;text-align:center;color:var(--muted);font-weight:600;font-size:.9rem}
+/* meal search + photo */
+.np-find{position:relative}
+.np-search{position:relative;margin-top:.4rem}
+.np-search .ic{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:#9CA3AF;pointer-events:none}
+body.inside .np .np-search input[type=search]{display:block;width:100%;box-sizing:border-box;margin:0;padding:.75rem .9rem .75rem 2.5rem;border:1px solid var(--np-line);border-radius:2rem;background:#F9FAFB;font:500 .95rem var(--body);color:#111827}
+body.inside .np .np-search input[type=search]:focus{background:#fff;border-color:var(--np-orange);outline:none;box-shadow:0 0 0 3px rgba(234,88,12,.22)}
+.np-results{position:absolute;z-index:5;left:0;right:0;top:100%;margin:.35rem 0 0;padding:.3rem;list-style:none;background:#fff;border:1px solid var(--np-line);border-radius:.9rem;box-shadow:0 12px 28px -10px rgba(15,27,51,.25);max-height:15rem;overflow-y:auto}
+.np-results[hidden]{display:none}
+.np-results button{display:flex;justify-content:space-between;align-items:center;gap:.7rem;width:100%;padding:.6rem .7rem;border:0;border-radius:.6rem;background:none;text-align:left;font:600 .92rem var(--body);color:#111827;cursor:pointer}
+.np-results button:hover,.np-results button:focus-visible{background:#FFF3E8}
+.np-results small{flex:none;color:var(--muted);font-weight:500}
+.np-results .none{padding:.7rem;color:var(--muted);font-size:.88rem}
+
+.np-photo{display:grid}
+.np-addphoto{display:grid;justify-items:center;gap:.25rem;width:100%;padding:1.5rem 1rem;border:2px dashed var(--np-line);border-radius:1rem;background:#F9FAFB;color:#374151;font-family:var(--body);cursor:pointer;transition:border-color .15s,background .15s}
+.np-addphoto[hidden]{display:none}
+.np-addphoto:hover{border-color:var(--np-orange);background:#FFF7F0}
+.np-cam{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:#FFE8D6;color:var(--np-orange-d)}
+.np-addphoto b{font-size:1rem;color:#111827}
+.np-addphoto small{color:var(--muted);font-size:.8rem}
+.np-picked{position:relative;border-radius:1rem;overflow:hidden;background:#111}
+.np-picked[hidden]{display:none}
+.np-picked img{display:block;width:100%;max-height:20rem;object-fit:cover}
+.np-remove{position:absolute;top:.6rem;right:.6rem;display:grid;place-items:center;width:2rem;height:2rem;border:0;border-radius:50%;background:rgba(17,24,39,.75);color:#fff;cursor:pointer}
+.np-change{position:absolute;left:.6rem;bottom:.6rem;padding:.4rem .8rem;border:0;border-radius:.6rem;background:rgba(255,255,255,.92);color:#111827;font:700 .82rem var(--body);cursor:pointer}
 
 .np-credit{border:1px dashed var(--np-line);border-radius:.9rem;padding:.7rem .9rem}
 .np-credit summary{cursor:pointer;font-weight:700;font-size:.9rem;color:#374151}
