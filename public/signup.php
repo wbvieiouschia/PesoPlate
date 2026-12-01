@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../src/auth.php';
-require_once __DIR__ . '/../src/layout.php';
 if ($u = current_user()) redirect(home_for($u));
 
 $error = ''; $notice = ''; $email = '';
@@ -17,10 +16,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else $error = $res;
     }
 }
-page_head('Sign up', 'auth');
 ?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · PesoPlate</title>
+  <link rel="icon" type="image/png" href="/assets/logo1.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/assets/app.js" defer></script>
+</head>
+<body class="auth">
+<main>
 <div class="auth-split">
   <aside class="auth-hero">
+    <div class="auth-brand">
+      <img src="/assets/logo1.png" alt="PesoPlate" class="auth-logo">
+      <span class="auth-logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span>
+    </div>
     <div class="hero">
       <h1>Dahil hindi lahat ng masarap, dapat mahal.</h1>
       <p>Tell us your budget. We'll show real recipes that fit it, with the cost of every ingredient and every serving.</p>
@@ -48,4 +63,6 @@ page_head('Sign up', 'auth');
     </div>
   </section>
 </div>
-<?php page_foot(); ?>
+</main>
+</body>
+</html>

@@ -855,3 +855,8 @@ body.inside .sr-form input[type=search]{flex:1;min-width:0;margin:0;padding:.5re
 .sr-person-main b,.sr-person-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sr-person-main small{color:var(--muted)}
 .sr-person .pf-follow{padding:.45rem 1rem;font-size:.85rem}
+
+/* Profile: keep the name and photo above the cover image */
+.pf-bar{position:relative;z-index:1}
+.pf-id h1{text-shadow:none}
+.pf-id{background:none}
