@@ -759,3 +759,24 @@ body.inside .np-submit-recipe:hover{background:var(--np-green-d)}
   .np-row2{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.np-tab,.np-submit{transition:none}.np-submit:active{transform:none}}
+
+/* ---------- Header search ---------- */
+.top-search{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.55rem;width:min(30rem,34vw);height:2.7rem;padding:0 .35rem 0 1rem;border-radius:2rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#C5CDE0;transition:background .15s,border-color .15s,box-shadow .15s}
+.top-search:focus-within{background:#fff;color:var(--navy);border-color:var(--yellow);box-shadow:0 0 0 3px rgba(245,184,28,.35)}
+.top-search .ic{flex:none}
+body.inside .topbar .top-search input[type=search]{flex:1;min-width:0;width:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:500 .93rem var(--body)}
+body.inside .topbar .top-search input[type=search]::placeholder{color:#A9B3CB}
+.top-search:focus-within input::placeholder{color:#8A93A8}
+.top-search input:focus{outline:none;box-shadow:none}
+.top-search-go{flex:none;height:2rem;padding:0 1rem;border:0;border-radius:2rem;background:var(--yellow);color:var(--navy);font:800 .82rem var(--body);cursor:pointer}
+.top-search-go:hover{background:var(--yellow-d)}
+.topbar{position:sticky}
+@media (max-width:1100px){.top-search{width:min(24rem,30vw)}.top-search-go{display:none}}
+@media (max-width:980px){.top-search{position:static;transform:none;flex:1;width:auto;margin:0 .5rem}}
+.mbar-search{margin-left:auto;display:grid;place-items:center;width:2.4rem;height:2.4rem;color:var(--navy)}
+.mbar .tab-more{margin-left:0 !important}
+.feed-search{display:none;align-items:center;gap:.55rem;margin-bottom:.8rem;padding:.2rem 1rem;border:1px solid var(--line);border-radius:2rem;background:#fff;color:var(--muted)}
+body.inside .feed-search input[type=search]{flex:1;margin:0;padding:.65rem 0;border:0;box-shadow:none;background:transparent;font:500 .95rem var(--body)}
+.feed-q{margin:0 0 .8rem;color:var(--muted);font-size:.9rem}
+@media (max-width:860px){.feed-search{display:flex}}
+@media (min-width:861px){.mbar-search{display:none}}

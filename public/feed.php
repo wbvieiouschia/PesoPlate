@@ -80,12 +80,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $tab = in_array($_GET['tab'] ?? '', ['following', 'saved'], true) ? $_GET['tab'] : 'foryou';
 $forum = in_array($_GET['forum'] ?? '', FORUMS, true) ? $_GET['forum'] : 'All';
 
+$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 80);
 $posts = []; $comments = []; $loadError = null;
 try {
     $where = ''; $args = [$me, $me, $me, $me];
     if ($tab === 'following') { $where .= ' AND EXISTS (SELECT 1 FROM follows WHERE follower_id=? AND followee_id=p.user_id)'; $args[] = $me; }
     if ($tab === 'saved')     { $where .= ' AND EXISTS (SELECT 1 FROM post_saves WHERE post_id=p.id AND user_id=?)'; $args[] = $me; }
     if ($forum !== 'All')     { $where .= ' AND p.forum = ?'; $args[] = $forum; }
+
+    if ($q !== '') {
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $where .= ' AND (p.title ILIKE ? OR p.caption ILIKE ? OR p.swap_callout ILIKE ? OR pr.display_name ILIKE ? OR pr.username ILIKE ?)';
+        array_push($args, $like, $like, $like, $like, $like);
+    }
 
     $s = db()->prepare("SELECT p.*, pr.display_name, pr.username, pr.avatar_url,
         p.likes_count + (SELECT COUNT(*) FROM post_likes WHERE post_id=p.id) AS likes,
@@ -113,7 +120,7 @@ try {
 }
 
 function feed_url(string $tab, string $forum): string {
-    $q = array_filter(['tab' => $tab === 'foryou' ? null : $tab, 'forum' => $forum === 'All' ? null : $forum]);
+    $q = array_filter(['tab' => $tab === 'foryou' ? null : $tab, 'forum' => $forum === 'All' ? null : $forum, 'q' => $GLOBALS['q'] ?? '']);
     return '/feed.php' . ($q ? '?' . http_build_query($q) : '');
 }
 
@@ -136,6 +143,14 @@ page_head('Feed', 'app');
         <a href="/cooked.php"><?= icon('cooked', 19) ?> My recipes</a>
       </div>
     </section>
+
+    <form class="feed-search" action="/feed.php" method="get" role="search">
+      <?= icon('search', 18) ?>
+      <input type="search" name="q" placeholder="Search meals, recipes or cooks" aria-label="Search the community feed" value="<?= h($q) ?>" autocomplete="off"<?= isset($_GET['find']) ? ' autofocus' : '' ?>>
+      <?php if ($tab !== 'foryou'): ?><input type="hidden" name="tab" value="<?= h($tab) ?>"><?php endif; ?>
+      <?php if ($forum !== 'All'): ?><input type="hidden" name="forum" value="<?= h($forum) ?>"><?php endif; ?>
+    </form>
+    <?php if ($q !== ''): ?><p class="feed-q">Results for “<?= h($q) ?>” · <a href="<?= h(feed_url($tab, $forum) === '/feed.php' ? '/feed.php' : preg_replace('/([?&])q=[^&]*&?/', '$1', feed_url($tab, $forum))) ?>">Clear</a></p><?php endif; ?>
 
     <nav class="feed-filters" aria-label="Feed filters">
       <div class="seg" role="tablist">
@@ -161,7 +176,7 @@ page_head('Feed', 'app');
         <?php elseif ($tab === 'saved'): ?>
           <h2>Nothing saved yet</h2><p class="empty">Tap Save on a post to keep it for later.</p>
         <?php else: ?>
-          <h2>No posts yet</h2><p class="empty">Be the first to share a meal with the community.</p>
+          <?php if ($q !== ''): ?><h2>No matches</h2><p class="empty">Nothing found for “<?= h($q) ?>”. Try a shorter word.</p><?php else: ?><h2>No posts yet</h2><p class="empty">Be the first to share a meal with the community.</p><?php endif; ?>
         <?php endif; ?>
         <a class="btn small" href="/new_post.php">Share a meal</a>
       </section>

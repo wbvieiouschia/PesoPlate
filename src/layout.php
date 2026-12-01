@@ -104,6 +104,11 @@ function page_head(string $title, string $body = ''): void {
 <div class="shell">
   <header class="topbar">
     <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
+    <form class="top-search" action="/feed.php" method="get" role="search">
+      <?= icon('search', 18) ?>
+      <input type="search" name="q" placeholder="Search meals, recipes or cooks" aria-label="Search the community feed" value="<?= h((string)($_GET['q'] ?? '')) ?>" autocomplete="off">
+      <button class="top-search-go" aria-label="Search">Search</button>
+    </form>
     <div class="top-user">
       <span class="who" title="<?= h($u['email'] ?? '') ?>"><i><?= h(mb_strtoupper(mb_substr($name, 0, 1))) ?></i><span><?= h($u['email'] ?? '') ?></span></span>
       <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="side-out"><?= icon('logout', 18) ?><span>Log out</span></button></form>
@@ -136,11 +141,11 @@ function page_head(string $title, string $body = ''): void {
   </div>
 
   <div class="stage">
-    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
+    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><a class="mbar-search" href="/feed.php?find=1" aria-label="Search"><?= icon('search', 22) ?></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
 <main>
 <?php else: ?>
 <header class="top">
-  <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-name"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span><span class="logo-tagline">Dahil hindi lahat ng masarap, dapat mahal</span></span></a>
+  <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
   <?php if ($u): ?>
     <nav><a href="/feed.php">Feed</a><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><a href="/grocery.php">Grocery</a><a href="/cooked.php">Recipes</a><a href="/pantry.php">Pantry</a><a href="/profile.php" class="profile-link" title="Profile">👤</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
   <?php endif; ?>
