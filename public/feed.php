@@ -119,10 +119,6 @@ function feed_url(string $tab, string $forum): string {
 
 page_head('Feed', 'app');
 ?>
-<header class="page-head">
-  <h1>Feed</h1>
-</header>
-
 <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
 <?php if ($loadError): ?><p class="alert" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 

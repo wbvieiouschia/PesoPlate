@@ -18,10 +18,6 @@ $rows->execute([$user['id']]);
 $rows = $rows->fetchAll();
 page_head('Cooked Recipes', 'app');
 ?>
-<header class="page-head">
-  <h1>Cooked recipes</h1>
-</header>
-
 <section class="card">
   <h2>Log a meal</h2>
   <form method="post" class="form-grid">

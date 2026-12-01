@@ -89,10 +89,6 @@ if ($mode === 'plan' && $results) {
 
 page_head('Plan', 'planner');
 ?>
-<header class="page-head">
-  <h1>Plan</h1>
-</header>
-
 <form method="get" class="card planner" data-planner data-min="<?= MIN_MEAL_BUDGET ?>">
   <input type="hidden" name="search" value="1">
   <input type="hidden" name="s" value="<?= $seed ?>">
