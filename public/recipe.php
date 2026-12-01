@@ -2,9 +2,26 @@
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/layout.php';
 require_once __DIR__ . '/../src/recipes.php';
+require_once __DIR__ . '/../src/uploads.php';
 require_login();
 $r = load_recipe((int)($_GET['id'] ?? 0));
 if (!$r) { http_response_code(404); page_head('Not found'); echo '<p>That recipe does not exist. <a href="/planner.php">Back to the planner</a></p>'; page_foot(); exit; }
+// Developers can add, replace or remove the photo of a premade recipe.
+$dev = is_developer(); $photoErr = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    if (!$dev) { http_response_code(403); exit('Only developer accounts can change recipe photos.'); }
+    $back = '/recipe.php?' . http_build_query(array_merge($_GET, ['id' => $r['id']]));
+    if (($_POST['action'] ?? '') === 'remove_photo') {
+        db()->prepare('UPDATE recipes SET image_url = NULL WHERE id = ?')->execute([$r['id']]);
+        redirect($back . '&photo=removed');
+    }
+    [$url, $err] = save_post_photo($_FILES['photo'] ?? null, 'recipes');
+    if ($err) $photoErr = $err;
+    elseif (!$url) $photoErr = 'Choose a photo first.';
+    else { db()->prepare('UPDATE recipes SET image_url = ? WHERE id = ?')->execute([$url, $r['id']]); redirect($back . '&photo=saved'); }
+}
+$img = recipe_img($r);
 $people = max(1, min(12, (int)($_GET['people'] ?? $r['base_servings'])));
 $f = $people / $r['base_servings'];
 $budget = (isset($_GET['budget']) && $_GET['budget'] !== '') ? max(0.0, (float)$_GET['budget']) : null;   // pesos for the whole meal
@@ -18,6 +35,24 @@ page_head($r['title']);
 <article data-recipe>
   <h1><?= h($r['title']) ?></h1>
   <p class="hint"><?= h($r['summary']) ?> About <?= (int)$r['cook_time_min'] ?> minutes.</p>
+  <?php if ($img): ?><img class="rc-photo" src="<?= h($img) ?>" alt="<?= h($r['title']) ?>" loading="lazy"><?php endif; ?>
+  <?php if ($dev): ?>
+  <section class="rc-dev" id="photo">
+    <b>Developer: recipe photo</b>
+    <?php if (($_GET['photo'] ?? '') === 'saved'): ?><p class="alert ok" role="status">Photo saved.</p><?php endif; ?>
+    <?php if (($_GET['photo'] ?? '') === 'removed'): ?><p class="alert ok" role="status">Photo removed.</p><?php endif; ?>
+    <?php if ($photoErr): ?><p class="alert" role="alert"><?= h($photoErr) ?></p><?php endif; ?>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="Recipe photo (JPG, PNG or WebP, up to 5 MB)">
+      <button class="btn small"><?= $img ? 'Replace photo' : 'Upload photo' ?></button>
+    </form>
+    <?php if ($img): ?>
+    <form method="post"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><input type="hidden" name="action" value="remove_photo"><button class="btn ghost small">Remove photo</button></form>
+    <?php endif; ?>
+    <small>JPG, PNG or WebP, up to 5 MB. Landscape photos look best.</small>
+  </section>
+  <?php endif; ?>
   <form method="get" class="rc-form" data-recipe-form>
     <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
     <?php if ($pantry): ?><input type="hidden" name="pantry" value="1"><?php endif; ?>

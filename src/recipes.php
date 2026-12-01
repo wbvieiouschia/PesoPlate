@@ -218,4 +218,10 @@ function recipe_emoji(string $title): string {
     return '🍲';
 }
 
+// The recipe's photo URL if it has a safe one (our own upload or an https link), else null.
+function recipe_img(array $r): ?string {
+    $u = trim((string)($r['image_url'] ?? ''));
+    return preg_match('#^(https://|/uploads/)#', $u) ? $u : null;
+}
+
 function recipe_pretty(string $s): string { return ucwords(str_replace('_', ' ', trim($s))); }

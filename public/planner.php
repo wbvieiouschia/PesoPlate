@@ -212,7 +212,8 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
     $pf = ['csrf' => csrf_token(), 'recipe_id' => $r['id'], 'people' => $people, 'pantry' => $usePantry ? 1 : 0, 'budget' => $budgetArg ?? '', 'back' => $backUrl];
 ?>
   <article class="card pl-card">
-    <div class="pl-head g<?= (int)$r['id'] % 6 ?>">
+    <?php $img = recipe_img($r); ?>
+    <div class="pl-head g<?= (int)$r['id'] % 6 ?><?= $img ? ' has-img' : '' ?>"<?= $img ? ' style="--img:url(\'' . h($img) . '\')"' : '' ?>>
       <div class="pl-head-top">
         <span class="pl-emoji" aria-hidden="true"><?= recipe_emoji($r['title']) ?></span>
         <div class="pl-badges">
@@ -237,6 +238,7 @@ $presets = ['meal' => [60, 100, 150, 250], 'day' => [150, 300, 450, 600], 'week'
       <p class="pl-source">Source: <?= h($r['source_name']) ?>
         <?php if (preg_match('#^https?://#i', (string)$r['source_url'])): ?><a href="<?= h($r['source_url']) ?>" target="_blank" rel="noopener">Original <?= icon('external', 13) ?></a><?php endif; ?></p>
       <div class="pl-actions">
+        <?php if (is_developer()): ?><a class="pl-btn" href="/recipe.php?id=<?= (int)$r['id'] ?>#photo" title="Add or change the photo">📷</a><?php endif; ?>
         <a class="pl-btn" href="<?= h(rurl((int)$r['id'], $people, $budgetArg, $usePantry)) ?>">SRP &amp; Steps</a>
         <form method="post"><input type="hidden" name="action" value="made_recipe"><?php foreach ($pf as $k => $v): ?><input type="hidden" name="<?= $k ?>" value="<?= h((string)$v) ?>"><?php endforeach; ?>
           <button class="pl-btn made"><?= icon('chef', 16) ?> I Made This</button></form>

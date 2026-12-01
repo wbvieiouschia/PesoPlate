@@ -25,3 +25,5 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_KEY
         sync: false
+      - key: DEV_EMAILS
+        value: johannalorraine26@gmail.com

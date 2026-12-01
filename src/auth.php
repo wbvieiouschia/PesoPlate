@@ -17,6 +17,14 @@ function current_user(): ?array { return $_SESSION['user'] ?? null; }
 function redirect(string $to): never { header('Location: ' . $to); exit; }
 function require_login(): void { if (!current_user()) redirect('/login.php'); }
 
+// Developer accounts are listed by email in the DEV_EMAILS setting (comma separated).
+function is_developer(): bool {
+    $me = strtolower(trim((string)(current_user()['email'] ?? '')));
+    if ($me === '') return false;
+    foreach (explode(',', strtolower((string)env('DEV_EMAILS', ''))) as $d) if ($me === trim($d)) return true;
+    return false;
+}
+
 function auth_error(array $r): string {
     $d = $r['data'];
     return $d['msg'] ?? $d['error_description'] ?? $d['message'] ?? 'Something went wrong. Please try again.';
