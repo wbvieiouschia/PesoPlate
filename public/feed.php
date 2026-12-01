@@ -144,9 +144,9 @@ page_head('Feed', 'app');
       </div>
     </section>
 
-    <form class="feed-search" action="/feed.php" method="get" role="search">
+    <form class="feed-search" action="/search.php" method="get" role="search">
       <?= icon('search', 18) ?>
-      <input type="search" name="q" placeholder="Search meals, recipes or cooks" aria-label="Search the community feed" value="<?= h($q) ?>" autocomplete="off"<?= isset($_GET['find']) ? ' autofocus' : '' ?>>
+      <input type="search" name="q" placeholder="Search people, recipes or posts" aria-label="Search the community feed" value="<?= h($q) ?>" autocomplete="off"<?= isset($_GET['find']) ? ' autofocus' : '' ?>>
       <?php if ($tab !== 'foryou'): ?><input type="hidden" name="tab" value="<?= h($tab) ?>"><?php endif; ?>
       <?php if ($forum !== 'All'): ?><input type="hidden" name="forum" value="<?= h($forum) ?>"><?php endif; ?>
     </form>

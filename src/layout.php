@@ -104,9 +104,9 @@ function page_head(string $title, string $body = ''): void {
 <div class="shell">
   <header class="topbar">
     <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
-    <form class="top-search" action="/feed.php" method="get" role="search">
+    <form class="top-search" action="/search.php" method="get" role="search">
       <?= icon('search', 18) ?>
-      <input type="search" name="q" placeholder="Search meals, recipes or cooks" aria-label="Search the community feed" value="<?= h((string)($_GET['q'] ?? '')) ?>" autocomplete="off">
+      <input type="search" name="q" placeholder="Search people, recipes or posts" aria-label="Search people, recipes and posts" value="<?= h((string)($_GET['q'] ?? '')) ?>" autocomplete="off">
       <button class="top-search-go" aria-label="Search">Search</button>
     </form>
     <div class="top-user">
@@ -142,7 +142,7 @@ function page_head(string $title, string $body = ''): void {
   </div>
 
   <div class="stage">
-    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><a class="mbar-search" href="/feed.php?find=1" aria-label="Search"><?= icon('search', 22) ?></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
+    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><a class="mbar-search" href="/search.php" aria-label="Search"><?= icon('search', 22) ?></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
 <main>
 <?php else: ?>
 <header class="top">
