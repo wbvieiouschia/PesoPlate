@@ -140,7 +140,7 @@ function page_head(string $title, string $body = ''): void {
 <main>
 <?php else: ?>
 <header class="top">
-  <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
+  <a class="logo" href="/"><img src="/assets/logo1.png" alt="PesoPlate" class="logo-img"><span class="logo-text"><span class="logo-name"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span><span class="logo-tagline">Dahil hindi lahat ng masarap, dapat mahal</span></span></a>
   <?php if ($u): ?>
     <nav><a href="/feed.php">Feed</a><a href="/planner.php">Plan</a><a href="/prices.php">Prices</a><a href="/grocery.php">Grocery</a><a href="/cooked.php">Recipes</a><a href="/pantry.php">Pantry</a><a href="/profile.php" class="profile-link" title="Profile">👤</a><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><button class="link">Log out</button></form></nav>
   <?php endif; ?>
