@@ -26,10 +26,18 @@ function save_post_photo(?array $f, string $folder = 'posts'): array {
             CURLOPT_HTTPHEADER => ['apikey: ' . $key, 'Authorization: Bearer ' . $key, 'Content-Type: ' . $mime],
             CURLOPT_POSTFIELDS => file_get_contents($f['tmp_name']),
         ]);
-        curl_exec($ch);
+        $body = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $cerr = curl_error($ch);
         curl_close($ch);
         if ($code >= 200 && $code < 300) return [$base . '/storage/v1/object/public/post-photos/' . $name, null];
+        error_log('photo upload to Supabase Storage failed: HTTP ' . $code . ' ' . $cerr . ' ' . substr((string)$body, 0, 300));
+    }
+
+    // On Render the local disk is wiped on every deploy, so a photo saved there would vanish. Don't pretend it was saved.
+    if (env('APP_ENV') === 'production') {
+        error_log('photo not saved: Supabase Storage is not working (check SUPABASE_URL, SUPABASE_SERVICE_KEY and the post-photos bucket).');
+        return [null, 'Photo storage is not set up yet, so the photo could not be saved. Post without a photo or try again later.'];
     }
 
     $sub = $folder === 'posts' ? 'posts/' : '';   // posts keep their old path; recipes/ already starts $name
