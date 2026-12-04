@@ -907,3 +907,28 @@ body.inside .pf-head{padding:0;overflow:hidden;margin-bottom:1rem;border-radius:
   .pf-actions{width:100%;display:flex;gap:.5rem;padding-bottom:0}
   .pf-tabs{margin:0 .4rem}
 }
+
+/* ---------- Messages ---------- */
+.pf-actions form{margin:0;display:inline-flex}
+.msg{max-width:40rem;margin:0 auto}
+.msg-box{padding:0;overflow:hidden}
+.msg-title{margin:0;padding:1rem 1.2rem;border-bottom:1px solid var(--line);font-size:1.25rem}
+.msg-box>.alert{margin:1rem 1.2rem}
+.msg-empty{padding:1.2rem}
+.msg-convo{display:flex;align-items:center;gap:.8rem;padding:.8rem 1.2rem;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)}
+.msg-convo:last-child{border-bottom:0}
+.msg-convo:hover{background:var(--wash)}
+.msg-convo span{display:flex;flex-direction:column;min-width:0}
+.msg-convo small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-convo.unread b,.msg-convo.unread small{color:var(--navy);font-weight:800}
+.msg-head{display:flex;align-items:center;gap:.7rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line)}
+.msg-back{text-decoration:none;font-size:1.3rem;color:var(--navy)}
+.msg-who{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--navy)}
+.msg-list{display:flex;flex-direction:column;gap:.6rem;padding:1rem 1.2rem;min-height:14rem;max-height:60vh;overflow-y:auto}
+.msg-row{display:flex;flex-direction:column;align-items:flex-start;max-width:80%}
+.msg-row.me{align-self:flex-end;align-items:flex-end}
+.msg-bubble{margin:0;padding:.55rem .9rem;border-radius:1.1rem;background:var(--wash);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg-row.me .msg-bubble{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
+.msg-row small{margin-top:.15rem;color:var(--muted);font-size:.72rem}
+.msg-form{display:flex;gap:.5rem;padding:.8rem 1.2rem;border-top:1px solid var(--line)}
+.msg-form input[type=text]{flex:1;min-width:0;margin:0}

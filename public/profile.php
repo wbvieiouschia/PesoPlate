@@ -120,6 +120,7 @@ page_head($name, 'app');
         <a class="pf-btn" href="<?= h($self('edit')) ?>">Edit profile</a>
       <?php else: ?>
         <?= feed_form('follow', 0, csrf_token(), '<button class="follow-btn pf-follow' . ($following ? ' on' : '') . '" data-author="' . h($vid) . '" aria-pressed="' . ($following ? 'true' : 'false') . '"><span class="f-off">Follow</span><span class="f-on">Following</span></button>', '<input type="hidden" name="author_id" value="' . h($vid) . '">', 'inline') ?>
+        <a class="pf-btn" href="/messages.php?id=<?= h($vid) ?>"><?= icon('comment', 16) ?> Message</a>
       <?php endif; ?>
     </div>
   </div>
