@@ -129,6 +129,19 @@ page_head('Feed', 'app');
 <?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
 <?php if ($loadError): ?><p class="alert" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 
+<?php
+// Active friends: people I follow who were on the site in the last 24 hours (online = last 10 minutes).
+$activeFriends = [];
+try {
+    $af = db()->prepare("SELECT pr.id, pr.display_name, pr.username, pr.avatar_url, pr.last_seen_at,
+            (pr.last_seen_at > now() - interval '10 minutes') AS online
+        FROM follows f JOIN profiles pr ON pr.id = f.followee_id
+        WHERE f.follower_id = ? AND pr.last_seen_at > now() - interval '24 hours'
+        ORDER BY pr.last_seen_at DESC LIMIT 8");
+    $af->execute([$me]);
+    $activeFriends = $af->fetchAll();
+} catch (Throwable $e) { error_log('active friends failed: ' . $e->getMessage()); }
+?>
 <div class="feed-layout">
   <div class="feed-main">
 
@@ -191,6 +204,21 @@ page_head('Feed', 'app');
         <li>Flag allergens in swaps (peanuts, soy, seafood).</li>
         <li>Share the real cost so others can budget with it.</li>
       </ul>
+    </section>
+    <section class="panel af">
+      <div class="panel-head"><h2>Active friends</h2></div>
+      <?php if (!$activeFriends): ?>
+        <p class="hint">No one you follow has been active lately.</p>
+      <?php endif; ?>
+      <?php foreach ($activeFriends as $f): $fn = author_label($f); $on = !empty($f['online']); ?>
+        <div class="af-row">
+          <a class="af-who" href="/profile.php?id=<?= h((string)$f['id']) ?>">
+            <span class="af-av"><?= avatar_html($fn, $f['avatar_url'] ?? null, 'sm') ?><i class="af-dot<?= $on ? ' on' : '' ?>"></i></span>
+            <span class="af-name"><b><?= h($fn) ?></b><small><?= $on ? 'Active now' : 'Active ' . h(time_ago($f['last_seen_at'])) . ' ago' ?></small></span>
+          </a>
+          <a class="af-msg" href="/messages.php?id=<?= h((string)$f['id']) ?>" aria-label="Message <?= h($fn) ?>" title="Message"><?= icon('mail', 18) ?></a>
+        </div>
+      <?php endforeach; ?>
     </section>
   </aside>
 </div>

@@ -962,3 +962,22 @@ body.inside .pf-head{padding:0;overflow:hidden;margin-bottom:1rem;border-radius:
 .hd-item.new:hover{background:#FFEDB0}
 .hd-all{display:block;padding:.8rem 1.1rem;border-top:1px solid var(--line);text-align:center;font-weight:800;font-size:.9rem;text-decoration:none;color:var(--navy)}
 .hd-all:hover{background:var(--wash)}
+
+/* ---------- Feed: wider layout + Active friends ---------- */
+body.inside main:has(.feed-layout){max-width:84rem}
+.feed-layout{grid-template-columns:minmax(0,1fr) 20rem;max-width:none;width:100%;margin:0 auto;justify-content:center}
+.feed-main{max-width:54rem;justify-self:end}
+.feed-side{display:grid;gap:1rem;justify-self:start;width:100%}
+.af-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.45rem 0}
+.af-who{display:flex;align-items:center;gap:.7rem;min-width:0;text-decoration:none;color:inherit}
+.af-av{position:relative;flex:none;display:block}
+.af-av .avatar{width:2.4rem;height:2.4rem}
+.af-dot{position:absolute;right:-.05rem;bottom:-.05rem;width:.8rem;height:.8rem;border-radius:50%;background:#B8BFCC;border:2px solid #fff}
+.af-dot.on{background:#22A559}
+.af-name{display:flex;flex-direction:column;min-width:0}
+.af-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-name small{color:var(--muted);font-size:.78rem}
+.af-msg{display:grid;place-items:center;flex:none;width:2.1rem;height:2.1rem;border-radius:50%;color:var(--navy);background:var(--wash)}
+.af-msg:hover{background:var(--yellow-soft)}
+.af .hint{margin:.3rem 0 0}
+@media (max-width:900px){.feed-layout{grid-template-columns:minmax(0,1fr)}.feed-main{max-width:none;justify-self:stretch}}

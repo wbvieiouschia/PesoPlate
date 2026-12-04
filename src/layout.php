@@ -81,6 +81,9 @@ function page_head(string $title, string $body = ''): void {
     $u = current_user();
     $shell = $u && !in_array($body, ['auth', 'onboard'], true);
     $GLOBALS['__pp_shell'] = $shell;
+    if ($shell) {
+        try { db()->prepare("UPDATE profiles SET last_seen_at = now() WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < now() - interval '1 minute')")->execute([(string)$u['id']]); } catch (Throwable $e) {}
+    }
     $cur = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $bodyClass = trim(($shell ? 'inside ' : '') . $body);
     ?>
