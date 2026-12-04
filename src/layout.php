@@ -1,5 +1,7 @@
 <?php
 // Small inline icon set (stroke icons, 24x24) used by the app shell and dashboard.
+require_once __DIR__ . '/notify.php';
+
 function icon(string $name, int $size = 22): string {
     static $p = [
         'home'    => '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>',
@@ -30,6 +32,8 @@ function icon(string $name, int $size = 22): string {
         'utensils'=> '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.8-3.5 7v3H17"/>',
         'spark'   => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
         'check'   => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        'bell'    => '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+        'mail'    => '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
         'book'    => '<path d="M12 6.5C10.3 5.2 8 4.7 3.5 4.7v13c4.5 0 6.8.5 8.5 1.8 1.7-1.3 4-1.8 8.5-1.8v-13C16 4.7 13.7 5.2 12 6.5z"/><path d="M12 6.5v13"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
@@ -110,8 +114,10 @@ function page_head(string $title, string $body = ''): void {
     } catch (Throwable $e) {}
     $items = nav_items();
     $counts = nav_counts((string)$u['id']);
+    $hd = hd_buttons(notif_counts((string)$u['id'], $mp ?? null));
 ?>
 <div class="shell">
+  <div id="hd-panel" class="hd-panel" role="region" aria-label="Notifications and messages" hidden></div>
   <header class="topbar">
     <a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a>
     <form class="top-search" action="/search.php" method="get" role="search">
@@ -120,6 +126,7 @@ function page_head(string $title, string $body = ''): void {
       <button class="top-search-go" aria-label="Search">Search</button>
     </form>
     <div class="top-user">
+      <?= $hd ?>
       <a class="who" href="/profile.php" title="My profile">
         <?php if ($meAvatar): ?><img class="who-av" src="<?= h($meAvatar) ?>" alt=""><?php else: ?><i><?= h(mb_strtoupper(mb_substr($meLabel, 0, 1))) ?></i><?php endif; ?>
         <span><?= h($meLabel) ?></span></a>
@@ -154,7 +161,7 @@ function page_head(string $title, string $body = ''): void {
   </div>
 
   <div class="stage">
-    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><a class="mbar-search" href="/search.php" aria-label="Search"><?= icon('search', 22) ?></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
+    <header class="mbar"><a class="logo" href="/dashboard.php"><img src="/assets/logo1.png" alt="" class="logo-img"><span class="logo-text"><span class="logo-peso">PESO</span><span class="logo-plate">PLATE</span></span></a><?= $hd ?><a class="mbar-search" href="/search.php" aria-label="Search"><?= icon('search', 22) ?></a><button type="button" popovertarget="more" class="tab-more" aria-label="Menu"><?= icon('more') ?></button></header>
 <main>
 <?php else: ?>
 <header class="top">

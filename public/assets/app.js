@@ -332,3 +332,48 @@
     else { box.innerHTML = ''; const i = new Image(); i.src = url; i.alt = 'New profile photo'; i.className = 'avatar pf-avatar'; box.appendChild(i); }
   }));
 })();
+
+// ---------- Header dropdowns: notifications + messages ----------
+(() => {
+  const panel = document.getElementById('hd-panel');
+  const btns = [...document.querySelectorAll('.hd-ic')];
+  if (!panel || !btns.length) return;
+  let open = null, token = 0;
+
+  const close = () => {
+    panel.hidden = true; panel.innerHTML = '';
+    btns.forEach(b => b.setAttribute('aria-expanded', 'false'));
+    open = null;
+  };
+  const place = btn => {
+    const r = btn.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 16);
+    panel.style.width = w + 'px';
+    panel.style.top = (r.bottom + 8) + 'px';
+    panel.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+  };
+  const show = async btn => {
+    const type = btn.dataset.panel, mine = ++token;
+    open = type;
+    btns.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.panel === type)));
+    panel.hidden = false; place(btn);
+    panel.innerHTML = '<p class="hd-empty">Loading…</p>';
+    try {
+      const res = await fetch('/panel.php?type=' + encodeURIComponent(type), { credentials: 'same-origin' });
+      if (!res.ok) throw new Error(res.status);
+      const html = await res.text();
+      if (mine !== token) return;
+      panel.innerHTML = html;
+      if (type === 'notifs') document.querySelectorAll('[data-badge="notifs"]').forEach(x => { x.hidden = true; });
+    } catch (e) {
+      if (mine === token) panel.innerHTML = '<p class="hd-empty">Could not load. Try again.</p>';
+    }
+  };
+
+  btns.forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (open === b.dataset.panel && !panel.hidden) close(); else show(b);
+  }));
+  document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+  window.addEventListener('resize', close);
+})();
