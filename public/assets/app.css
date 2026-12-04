@@ -987,3 +987,9 @@ body.inside main:has(.feed-layout){max-width:84rem}
 .cmt-av .avatar{display:grid}
 .cmt-body a.cmt-author{color:inherit;text-decoration:none}
 .cmt-body a.cmt-author:hover{text-decoration:underline}
+
+/* Create page: wider card */
+.np{max-width:48rem}
+.np-card{padding:1.3rem 1.6rem 1.6rem}
+.np-tabs{max-width:26rem}
+@media (max-width:520px){.np-card{padding:1rem 1.1rem 1.2rem}}
