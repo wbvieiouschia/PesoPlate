@@ -34,8 +34,11 @@ function feed_form(string $kind, int $postId, string $csrf, string $inner, strin
 
 function render_comment(array $c, string $me, string $csrf): string {
     $own = $c['user_id'] === $me;
-    return '<div class="cmt" id="c-' . (int)$c['id'] . '">' . avatar_html($c['author'], null, 'sm')
-        . '<div class="cmt-body"><p><b>' . h($c['author']) . '</b> ' . h($c['text']) . '</p>'
+    $href = !empty($c['user_id']) ? '/profile.php?id=' . h((string)$c['user_id']) : '';
+    $av = avatar_html($c['author'], $c['avatar_url'] ?? null, 'sm');
+    $nm = h($c['author']);
+    return '<div class="cmt" id="c-' . (int)$c['id'] . '">' . ($href ? '<a class="cmt-av" href="' . $href . '" aria-label="' . $nm . '">' . $av . '</a>' : $av)
+        . '<div class="cmt-body"><p><b>' . ($href ? '<a class="cmt-author" href="' . $href . '">' . $nm . '</a>' : $nm) . '</b> ' . h($c['text']) . '</p>'
         . '<small>' . h(time_ago($c['created_at']))
         . ($own ? ' · ' . feed_form('delete_comment', (int)$c['post_id'], $csrf, '<button class="linkbtn" onclick="return confirm(\'Delete this comment?\')">Delete</button>', '<input type="hidden" name="comment_id" value="' . (int)$c['id'] . '">', 'inline') : '')
         . '</small></div></div>';

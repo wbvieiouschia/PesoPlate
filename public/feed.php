@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s = db()->prepare('INSERT INTO post_comments (post_id, user_id, author_name, text) VALUES (?,?,?,?) RETURNING id');
             $s->execute([$pid, $me, $myName, $text]);
             $cid = (int)$s->fetchColumn();
-            $c = ['id' => $cid, 'post_id' => $pid, 'user_id' => $me, 'author' => $myName, 'text' => $text, 'created_at' => date('c')];
+            $c = ['id' => $cid, 'post_id' => $pid, 'user_id' => $me, 'author' => $myName, 'avatar_url' => $p['avatar_url'] ?? null, 'text' => $text, 'created_at' => date('c')];
             reply(['ok' => true, 'html' => render_comment($c, $me, csrf_token()), 'count' => (int)one('SELECT COUNT(*) FROM post_comments WHERE post_id=?', [$pid])], $back);
         } elseif ($pid && $act === 'delete_comment') {
             run('DELETE FROM post_comments WHERE id=? AND user_id=?', [(int)($_POST['comment_id'] ?? 0), $me]);
@@ -109,7 +109,7 @@ try {
 
     if ($posts) {
         $ids = pg_array(array_map(fn($r) => (string)(int)$r['id'], $posts));
-        $c = db()->prepare("SELECT c.id, c.post_id, c.user_id, c.text, c.created_at, COALESCE(NULLIF(c.author_name,''), pr.display_name, 'PesoPlate cook') AS author
+        $c = db()->prepare("SELECT c.id, c.post_id, c.user_id, c.text, c.created_at, COALESCE(NULLIF(pr.display_name,''), NULLIF(pr.username,''), NULLIF(c.author_name,''), 'PesoPlate cook') AS author, pr.avatar_url
             FROM post_comments c LEFT JOIN profiles pr ON pr.id = c.user_id WHERE c.post_id = ANY(?::int[]) ORDER BY c.created_at");
         $c->execute([$ids]);
         foreach ($c->fetchAll() as $row) $comments[(int)$row['post_id']][] = $row;

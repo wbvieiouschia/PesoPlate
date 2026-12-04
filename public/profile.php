@@ -79,7 +79,7 @@ try {
         $posts = $s->fetchAll();
         if ($posts) {
             $ids = pg_array(array_map(fn($r) => (string)(int)$r['id'], $posts));
-            $c = db()->prepare("SELECT c.id, c.post_id, c.user_id, c.text, c.created_at, COALESCE(NULLIF(c.author_name,''), pr.display_name, 'PesoPlate cook') AS author
+            $c = db()->prepare("SELECT c.id, c.post_id, c.user_id, c.text, c.created_at, COALESCE(NULLIF(pr.display_name,''), NULLIF(pr.username,''), NULLIF(c.author_name,''), 'PesoPlate cook') AS author, pr.avatar_url
                 FROM post_comments c LEFT JOIN profiles pr ON pr.id = c.user_id WHERE c.post_id = ANY(?::int[]) ORDER BY c.created_at");
             $c->execute([$ids]);
             foreach ($c->fetchAll() as $row) $comments[(int)$row['post_id']][] = $row;
