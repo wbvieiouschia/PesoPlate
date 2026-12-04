@@ -111,29 +111,38 @@ page_head($name, 'app');
     <?= avatar_html($name, $p['avatar_url'] ?? null, 'pf-avatar') ?>
     <div class="pf-id">
       <h1><?= h($name) ?></h1>
-      <p><?= $handle !== '' ? '@' . h($handle) : '' ?><?= $own && $handle !== '' ? ' · ' : '' ?><?= $own ? h($user['email'] ?? '') : '' ?></p>
+      <p class="pf-meta"><b><?= $nFollowers ?></b> follower<?= $nFollowers === 1 ? '' : 's' ?> · <b><?= $nFollowing ?></b> following</p>
+      <?php if ($handle !== ''): ?><p class="pf-handle">@<?= h($handle) ?></p><?php endif; ?>
     </div>
     <div class="pf-actions">
       <?php if ($own): ?>
-        <a class="pf-btn" href="<?= h($self('edit')) ?>">Edit profile</a>
         <a class="pf-btn primary" href="/new_post.php"><?= icon('plus', 16) ?> Create</a>
+        <a class="pf-btn" href="<?= h($self('edit')) ?>">Edit profile</a>
       <?php else: ?>
         <?= feed_form('follow', 0, csrf_token(), '<button class="follow-btn pf-follow' . ($following ? ' on' : '') . '" data-author="' . h($vid) . '" aria-pressed="' . ($following ? 'true' : 'false') . '"><span class="f-off">Follow</span><span class="f-on">Following</span></button>', '<input type="hidden" name="author_id" value="' . h($vid) . '">', 'inline') ?>
       <?php endif; ?>
     </div>
   </div>
-  <dl class="pf-stats">
-    <div><dt>Posts</dt><dd><?= $nPosts ?></dd></div>
-    <div><dt>Recipes</dt><dd><?= $nRecipes ?></dd></div>
-    <div><dt>Followers</dt><dd><?= $nFollowers ?></dd></div>
-    <div><dt>Following</dt><dd><?= $nFollowing ?></dd></div>
-  </dl>
   <nav class="pf-tabs" aria-label="Profile sections">
     <?php foreach ($tabs as $k => $label): ?>
       <a href="<?= h($self($k)) ?>" <?= $tab === $k ? 'aria-current="page"' : '' ?>><?= h($label) ?></a>
     <?php endforeach; ?>
   </nav>
 </section>
+
+<div class="pf-body">
+<aside class="card pf-intro" aria-label="Intro">
+  <h2>Intro</h2>
+  <ul>
+    <?php if ($handle !== ''): ?><li><?= icon('chef', 20) ?><span>@<?= h($handle) ?></span></li><?php endif; ?>
+    <?php if ($own && !empty($user['email'])): ?><li><?= icon('info', 20) ?><span><?= h($user['email']) ?></span></li><?php endif; ?>
+    <li><?= icon('feed', 20) ?><span><b><?= $nPosts ?></b> post<?= $nPosts === 1 ? '' : 's' ?></span></li>
+    <li><?= icon('book', 20) ?><span><b><?= $nRecipes ?></b> recipe<?= $nRecipes === 1 ? '' : 's' ?></span></li>
+    <li><?= icon('users', 20) ?><span><b><?= $nFollowers ?></b> follower<?= $nFollowers === 1 ? '' : 's' ?></span></li>
+    <li><?= icon('users', 20) ?><span><b><?= $nFollowing ?></b> following</span></li>
+  </ul>
+</aside>
+<div class="pf-main">
 
 <?php if ($loadError): ?><p class="alert" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 
@@ -212,5 +221,7 @@ page_head($name, 'app');
     </form>
   </section>
 <?php endif; ?>
+</div>
+</div>
 </div>
 <?php page_foot(); ?>
